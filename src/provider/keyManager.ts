@@ -18,7 +18,7 @@ class KeyManager {
 
 		for (let i = 0; i < numberOfKeys; i++) {
 			const childNode = masterNode.derivePath(`m/44'/60'/0'/0/${i}`);
-			const publicKey = utils.computePublicKey(childNode.privateKey, true);
+			const publicKey = utils.computeAddress(childNode.publicKey);
 			publicKeys.push(publicKey);
 		}
 
