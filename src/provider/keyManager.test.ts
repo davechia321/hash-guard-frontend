@@ -11,7 +11,6 @@ let encryptedWalletData: EncryptedWalletData;
 
 describe('Wallet Creation', () => {
 	test('creates a random wallet should be successed', () => {
-
 		// const keyManager = new KeyManager();
 		encryptedWalletData = KeyManager.createEncryptedWalletData(testWalletKeyData);
 		console.log("encrypted Wallet Data:: ", encryptedWalletData);
