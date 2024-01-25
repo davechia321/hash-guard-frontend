@@ -1,7 +1,3 @@
-interface EncryptedWalletData {
-	name: string
-	encryptedData: string
-}
 
 interface WalletKeyData {
 	name: string
@@ -12,4 +8,9 @@ interface WalletKeyData {
 interface WalletData {
 	publicKey: string
 	encryptedMnemonic: string
+}
+
+interface EncryptedWalletData {
+	name: string
+	encryptedData: string
 }
