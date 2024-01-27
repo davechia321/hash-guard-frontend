@@ -3,9 +3,9 @@ import { useGlobalContext } from "../../provider"
 import { ethers } from "ethers";
 import { KeyManager } from "../../utils/keyManager";
 
-const UseAccounts = () => {
+export const UseAccounts = () => {
     const [state, { dispatch }] = useGlobalContext();
-    
+
     const loadAccounts = () => {
         let accountsData: EncryptedAccount[] = JSON.parse(localStorage.getItem("accounts") || "[]")
         dispatch({
@@ -16,6 +16,14 @@ const UseAccounts = () => {
 
     const saveAccounts = (accountsData: EncryptedAccount[]) => {
         localStorage.setItem("accounts", JSON.stringify(accountsData))
+        dispatch({
+            type: "accounts",
+            payload: accountsData
+        })
+    }
+
+    const clearAccounts = () => {
+        localStorage.removeItem("accounts")
     }
 
     const newAccountId = useMemo(() => {
@@ -33,11 +41,7 @@ const UseAccounts = () => {
             publicKey: ethers.utils.computeAddress(encryptedPrivateKey),
             encryptedPrivateKey: encryptedPrivateKey
         }
-        saveAccounts([...state.accountsData, newAccount]);
-        dispatch({
-            type: "accounts",
-            payload: [...state.accountsData, newAccount]
-        })
+        saveAccounts([...state.accounts, newAccount]);
     }
 
     const addInternalAccount = (name: string) => {
@@ -52,5 +56,14 @@ const UseAccounts = () => {
         if (!ethers.utils.isHexString(privateKey, 32)) throw new Error("Private key is invalid");
         addAccount(name, privateKey);
     }
-    return useMemo(() => [state.accountsData, { loadAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey }], [state])
+
+    const removeAccount = (accountName: string) => {
+        let encryptedAccount = state.accounts.find((account: EncryptedAccount) => account.name === accountName);
+        if (!encryptedAccount) throw new Error("Account not found");
+        if (!encryptedAccount.isImported) throw new Error("only imported accounts can be removed");
+        const newAccounts = state.accounts.filter((account: EncryptedAccount) => account.name !== accountName);
+        saveAccounts(newAccounts);
+    }
+
+    return { loadAccounts, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, removeAccount }
 }
