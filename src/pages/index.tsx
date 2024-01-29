@@ -1,12 +1,13 @@
 import React from "react";
-import { styled } from "@mui/material/styles";
 import { Stack } from "@mui/material";
+import { styled } from "@mui/material/styles";
+import { Layout } from "../components/layout";
 
 const Dashboard = () => {
 	return (
-		<DashboardWrpper>
+		<Layout>
 			test
-		</DashboardWrpper>
+		</Layout>
 	)
 }
 
