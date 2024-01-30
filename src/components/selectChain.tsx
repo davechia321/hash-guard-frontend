@@ -6,6 +6,7 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { CustomModal } from "./modal/customModal";
 import { CustomPrimaryButton } from "./button/customButton";
 import { arbitrumImg, ethereumImg, lineaImg, polygonImg } from "../assets/image";
+import { useNavigate } from "react-router-dom";
 
 const chainsList = [
 	{
@@ -48,12 +49,17 @@ const testChainsList = [
 ]
 
 const SelectChain = () => {
+	const navigate = useNavigate();
 	const [activeChain, setActiveChain] = useState<number>(1);
 	const [openMenu, setOpenMenu] = useState<boolean>(false);
 	const [showTest, setShowTest] = useState<boolean>(false);
 
 	const handleOpen = () => setOpenMenu(true);
 	const handleClose = () => setOpenMenu(false);
+
+	const onToAddNetwork = () => {
+		navigate("/settings/network")
+	}
 
 	return (
 		<SelectChainWrapper>
@@ -123,7 +129,7 @@ const SelectChain = () => {
 					)}
 
 					<Stack paddingX="15px">
-						<CustomPrimaryButton>
+						<CustomPrimaryButton onClick={onToAddNetwork}>
 							<Typography variant="h4">Add network</Typography>
 						</CustomPrimaryButton>
 					</Stack>

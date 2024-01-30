@@ -18,6 +18,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
 			<LayoutContainer>
 				<Header />
+				{children}
 			</LayoutContainer>
 		</LayoutWrapper>
 	)

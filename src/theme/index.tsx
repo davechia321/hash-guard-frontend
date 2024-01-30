@@ -15,6 +15,8 @@ declare module '@mui/material/styles' {
     primaryMain: string
     primaryLight: string
     primaryDark: string
+    primaryBorder: string
+    disabledColor: string
 
     baseBg: string
     mainBg: string
@@ -58,6 +60,9 @@ const MuiThemeProvider = ({ children }: any) => {
         primaryMain: "#0376c9",
         primaryLight: "#0376c919",
         primaryDark: "#f2f4f6",
+        primaryBorder: "#d6d9dc",
+
+        disabledColor: "#d6d9dc",
 
         baseBg: "#f2f4f6",
         mainBg: '#ffffff',
@@ -81,11 +86,25 @@ const MuiThemeProvider = ({ children }: any) => {
     },
   })
 
+  theme.typography.h1 = {
+    ...theme.typography.h1,
+
+    fontSize: 35,
+    fontWeight: 800,
+  }
+
   theme.typography.h2 = {
     ...theme.typography.h2,
 
     fontSize: 25,
     fontWeight: 500,
+  }
+
+  theme.typography.h3 = {
+    ...theme.typography.h3,
+
+    fontSize: 22,
+    fontWeight: 400,
   }
 
   theme.typography.h4 = {
@@ -98,7 +117,7 @@ const MuiThemeProvider = ({ children }: any) => {
   theme.typography.h5 = {
     ...theme.typography.h5,
 
-    fontSize: 15,
+    fontSize: 16,
   }
 
   theme.typography.h6 = {

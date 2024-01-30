@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { styled } from "@mui/material/styles";
-import { InputAdornment, TextField } from "@mui/material";
+import { InputAdornment, Stack, TextField, Typography } from "@mui/material";
 import SearchIcon from '@mui/icons-material/Search';
 
 interface SearchFieldProps {
 	placeholder: string
+	[key: string]: any
+}
+
+interface TextFieldProps {
+	label: string
 	[key: string]: any
 }
 
@@ -23,6 +28,19 @@ const SearchField = ({ placeholder, ...props }: SearchFieldProps) => {
 	)
 }
 
+const CustomTextFieldLabel = ({ label, ...props }: TextFieldProps) => {
+
+	return (
+		<TextFieldWrapper>
+			<Typography variant="h5">
+				{label}
+			</Typography>
+
+			<CustomTextField variant="outlined" {...props} />
+		</TextFieldWrapper>
+	)
+}
+
 const CustomSearchField = styled(TextField)({
 	'.MuiInputBase-input': {
 		padding: 8,
@@ -30,4 +48,25 @@ const CustomSearchField = styled(TextField)({
 	}
 })
 
-export { SearchField };
+const TextFieldWrapper = styled(Stack)(({ theme }) => ({
+	gap: 10,
+	display: "flex",
+	flexDirection: "column",
+	textAlign: "start",
+
+	h5: {
+		fontWeight: 500,
+	},
+
+	h6: {
+		fontWeight: 400,
+	}
+}))
+
+const CustomTextField = styled(TextField)({
+	'.MuiInputBase-input': {
+		padding: "12px 15px",
+	}
+})
+
+export { CustomTextFieldLabel, CustomTextField, SearchField };

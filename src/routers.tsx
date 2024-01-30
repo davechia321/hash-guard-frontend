@@ -6,6 +6,14 @@ import 'react-notifications/lib/notifications.css';
 import { Dashboard } from './pages/index';
 import { useGlobalContext } from './provider';
 import { Loading } from './components/Loading';
+import { Welcome } from './pages/welcome';
+import { OnBoarding } from './pages/onBoardiing';
+import { CreateWallet } from './pages/createWallet';
+import { RestoreWallet } from './pages/restoreWallet';
+import { RestoreOnline } from './pages/restoreOnline';
+import { RestoreFile } from './pages/restoreFile';
+import { UnlockWallet } from './pages/unlockWallet';
+import { AddNetwork, AddNetworkManually, CurrentNetworks } from './pages/networksetting';
 
 export const Routers = () => {
   const [state] = useGlobalContext();
@@ -14,6 +22,16 @@ export const Routers = () => {
     <BrowserRouter>
       <Routes>
         <Route path='*' element={<Dashboard />} />
+        <Route path='/welcome' element={<Welcome />} />
+        <Route path='/obboarding' element={<OnBoarding />} />
+        <Route path='/createwallet' element={<CreateWallet />} />
+        <Route path='/restorewallet' element={<RestoreWallet />} />
+        <Route path='/restoreonline' element={<RestoreOnline />} />
+        <Route path='/restorefile' element={<RestoreFile />} />
+        <Route path='/unlockwallet' element={<UnlockWallet />} />
+        <Route path='/settings/network' element={<CurrentNetworks />} />
+        <Route path='/settings/addnetwork' element={<AddNetwork />} />
+        <Route path='/settings/addnetwork/manually' element={<AddNetworkManually />} />
       </Routes>
 
       <NotificationContainer />
