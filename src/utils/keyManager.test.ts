@@ -1,3 +1,4 @@
+import { ethers } from "ethers";
 import { KeyManager } from "./keyManager";
 
 const testWalletKeyData: WalletKeyData = {
@@ -13,16 +14,18 @@ describe('Wallet Creation', () => {
 	test('creates a random wallet should be successed', () => {
 		// const keyManager = new KeyManager();
 		encryptedWalletData = KeyManager.createEncryptedWalletData(testWalletKeyData);
-		console.log("encrypted Wallet Data:: ", encryptedWalletData);
+		expect(encryptedWalletData.name).toBe('Wallet-1');
+		expect(encryptedWalletData.encryptedData).not.toBe("");
 	})
 
 	test("unlock wallet data should be successed", () => {
 		walletData = KeyManager.unlockWalletData(encryptedWalletData, testWalletKeyData.unlockPassword);
-		console.log("walletData:: ", walletData)
+		expect(ethers.utils.isAddress(walletData.publicKey)).toBe(true)
 	})
 
 	test("unlock mnemonic should be successed", () => {
 		const mnemonic = KeyManager.unlockMnemonic(walletData.encryptedMnemonic, testWalletKeyData.privatePassword);
-		console.log("mnemonic:: ", mnemonic)
+		expect(ethers.utils.isValidMnemonic(mnemonic)).toBe(true)
+		
 	})
 });

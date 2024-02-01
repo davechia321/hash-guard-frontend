@@ -20,4 +20,8 @@ const saveToFile = ({ jsonData, fileName }: saveToFileProps) => {
 	document.body.removeChild(downloadLink);
 }
 
-export { saveToFile };
+
+const displayString = (data: any) => {
+	return JSON.stringify(data);
+}
+export { saveToFile, displayString };

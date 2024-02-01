@@ -4,10 +4,12 @@ import { HDNode } from "ethers/lib/utils";
 
 class KeyManager {
 	static encryptData(dataToEncrypt: string, secretKey: string): string {
+		if (secretKey == "" || !secretKey) throw new Error("secretKey is required!");
 		return CryptoJS.AES.encrypt(dataToEncrypt, secretKey).toString();
 	}
 
 	static decryptData(encryptedData: string, secretKey: string): string {
+		if (secretKey == "" || !secretKey) throw new Error("secretKey is required!");
 		return CryptoJS.AES.decrypt(encryptedData, secretKey).toString(CryptoJS.enc.Utf8);
 	}
 

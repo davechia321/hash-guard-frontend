@@ -3,13 +3,21 @@ import { useReducer, useMemo } from "react";
 import { createContext, useContext } from "react";
 // import { config } from '../config/config';
 
-const INIT_STATE: InitStateObject = {
+const INIT_STATE: GlobalContextData = {
   loading: false,
+  encryptedWalletData: null,
+  walletData: null,
+  accounts: [],
+  chains: [],
+  currentChainId: null,
+  currentAccountAddress: null,
+  unloackPassword: "",
+  privatePassword: ""
 }
 
 // create context
 const GlobalContext = createContext<any>({});
-const reducer = (state: InitStateObject, { type, payload }: ReducerObject) => {
+const reducer = (state: GlobalContextData, { type, payload }: ReducerObject) => {
   // if (type === 'authToken') setStore(payload);
   return { ...state, [type]: payload };
 }
@@ -55,4 +63,4 @@ const Provider = ({ children }: any) => {
   )
 }
 
-export { useGlobalContext, Provider };
+export { GlobalContext, useGlobalContext, Provider };
