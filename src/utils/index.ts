@@ -1,3 +1,5 @@
+import { jsNumberForAddress } from "react-jazzicon";
+
 interface saveToFileProps {
 	jsonData: any
 	fileName: string
@@ -24,4 +26,17 @@ const saveToFile = ({ jsonData, fileName }: saveToFileProps) => {
 const displayString = (data: any) => {
 	return JSON.stringify(data);
 }
-export { saveToFile, displayString };
+
+const getSeed = (address: string) => {
+	return jsNumberForAddress(address);
+}
+
+const textEllipsis = (text: string, start: number = 5, end: number = 5) => {
+	if (text.length > (start + end)) {
+		return `${text.slice(0, start)}...${text.slice(-1 * end)}`
+	}
+
+	return text;
+}
+
+export { saveToFile, getSeed, textEllipsis,displayString };

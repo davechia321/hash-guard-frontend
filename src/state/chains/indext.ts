@@ -27,3 +27,5 @@ const UseChains = () => {
         loadChains, saveChains, addChain
     }
 }
+
+export { UseChains };
