@@ -1,4 +1,4 @@
-import { Stack, TextField, Typography, colors } from "@mui/material";
+import { Stack, Typography, colors } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useEffect, useState } from "react";
 import { CustomTextField } from "./customTextField";
@@ -75,7 +75,7 @@ const CustomPasswordField = ({ label, confirmPass = false, password = "", ...pro
 			if (tempStrength !== strength) setStrength(tempStrength);
 			if (firstLoad && !!props.value) setFirstLoad(false);
 		}
-	}, [props.value])
+	}, [props.value, confirmPass, firstLoad, strength])
 
 
 	return (

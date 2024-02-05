@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Stack, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
@@ -8,15 +8,23 @@ import { CustomTextFieldLabel } from "../components/input/customTextField";
 import { CustomCheckbox } from "../components/input/customCheckbox";
 import { Link } from "react-router-dom";
 import { FileSelector } from "../components/input/fileSelector";
+import { KeyManager } from "../utils/keyManager";
 
 const RestoreFile = () => {
 	const navigate = useNavigate();
 	const [agreeTerms, setAgreeTerms] = useState<boolean>(false);
 	const [privatePassword, setPrivatePassword] = useState<string>("");
 	const [password, setPassword] = useState<string>("");
+	const [encryptedData, setEncryptedData] = useState<any>();
 
-	const onRestoreOnline = () => {
-		if (agreeTerms) navigate("/")
+	const onRestoreOffline = () => {
+		if (password !== '' && privatePassword !== '' && agreeTerms && encryptedData) {
+			const decryptedData: any = KeyManager.unlockWalletData(encryptedData, password);
+			const decryptedMnemonic = KeyManager.decryptData(String(decryptedData.encryptedMnemonic), privatePassword);
+			if (decryptedMnemonic) {
+				navigate("/");
+			}
+		}
 	}
 
 	return (
@@ -31,7 +39,7 @@ const RestoreFile = () => {
 				</Typography>
 
 				<Stack width={350} gap={3} direction="column">
-					<FileSelector />
+					<FileSelector setEncryptedData={setEncryptedData} />
 
 					<CustomTextFieldLabel type="password" label="Private password"
 						onChange={({ target }: any) => { setPrivatePassword(target.value) }}
@@ -55,7 +63,7 @@ const RestoreFile = () => {
 					</Typography>
 				</Stack>
 
-				<ActiveButton width={350} disabled={!agreeTerms} onClick={onRestoreOnline}>
+				<ActiveButton width={350} disabled={!agreeTerms} onClick={onRestoreOffline}>
 					<Typography variant="h4">Restore</Typography>
 				</ActiveButton>
 			</ComponentContainer>

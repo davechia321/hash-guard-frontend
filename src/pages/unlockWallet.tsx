@@ -1,19 +1,43 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useState } from "react";
 import { styled } from "@mui/material/styles";
-import { Stack, Typography } from "@mui/material";
+import { Stack, TextField, Typography } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
 
-import { CustomTextField } from "../components/input/customTextField";
 import { ActiveButton } from "../components/button/customButton";
+import { KeyManager } from "../utils/keyManager";
+import { UseAccounts } from "../state/accounts";
+import { useGlobalContext } from "../provider";
 
 const UnlockWallet = () => {
+	const [state, { dispatch }] = useGlobalContext();
+
 	const navigate = useNavigate();
-	const [password, setPassword] = useState("");
+	const { loadAccounts } = UseAccounts();
+	const [unlockPassword, setUnlockPassword] = useState<string>("");
+	const [wrongPassword, setWrongPassword] = useState<boolean>(false);
 
 	const onUnlock = () => {
-		navigate("/")
+		const loadStates = loadAccounts();
+		if (!loadStates)
+			navigate("/")
+		else
+			setWrongPassword(true);
+
 	}
+
+	useEffect(() => {
+		const accounts = localStorage.getItem("accounts");
+		if (!accounts) {
+			navigate('/createwallet');
+		}
+		if (unlockPassword !== '') {
+			dispatch({
+				type: 'unlockPassword',
+				payload: unlockPassword
+			})
+		}
+	}, [unlockPassword])
 
 	return (
 		<UnlockWalletWrapper>
@@ -28,10 +52,12 @@ const UnlockWallet = () => {
 			</Stack>
 
 			<Stack width={350} direction="column" pt={3}>
-				<CustomTextField type="password"
-					variant="standard" label="Password"
-					onChange={({ target }: any) => { setPassword(target.value) }}
-					value={password}
+				<TextField type="password"
+					error={wrongPassword}
+					variant="standard" label="Unlock Password"
+					onChange={({ target }: any) => { setUnlockPassword(target.value) }}
+					value={unlockPassword}
+					helperText={wrongPassword && 'Unlock Password is wrong!'}
 				/>
 			</Stack>
 

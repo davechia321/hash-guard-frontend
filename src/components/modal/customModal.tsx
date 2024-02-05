@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Modal, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import CloseIcon from '@mui/icons-material/Close';
+import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import { SearchField } from "../input/customTextField";
 
 interface ModalProps {
@@ -9,11 +10,15 @@ interface ModalProps {
 	onClose: any
 	width?: number
 	title: string
+	modalType?: string
+	prevModal?: string
 	searchLabel: string
+	searchState: boolean
 	children: React.ReactNode
+	setModalType?: any
 }
 
-const CustomModal: React.FC<ModalProps> = ({ title, searchLabel, open, onClose, children, width = 400 }) => {
+const CustomModal: React.FC<ModalProps> = ({ title, searchLabel, modalType, prevModal, setModalType, searchState, open, onClose, children, width = 400 }) => {
 	const [searchValue, setSearchValue] = useState<string>("");
 
 	const onChangeValue = ({ target }: any) => {
@@ -27,6 +32,12 @@ const CustomModal: React.FC<ModalProps> = ({ title, searchLabel, open, onClose, 
 		>
 			<CustomModalContainer width={width}>
 				<CustomModalHeader>
+					{modalType !== 'moreDetails' &&
+						<ModalBackBtn onClick={() => setModalType(prevModal)}>
+							<KeyboardArrowLeftIcon fontSize="small" />
+						</ModalBackBtn>
+					}
+
 					<Typography variant="h4">
 						{title}
 					</Typography>
@@ -36,12 +47,14 @@ const CustomModal: React.FC<ModalProps> = ({ title, searchLabel, open, onClose, 
 					</ModalCloseBun>
 				</CustomModalHeader>
 
-				<CustomModalSearch>
-					<SearchField value={searchValue}
-						placeholder={searchLabel}
-						onChange={onChangeValue}
-					/>
-				</CustomModalSearch>
+				{searchState &&
+					<CustomModalSearch>
+						<SearchField value={searchValue}
+							placeholder={searchLabel}
+							onChange={onChangeValue}
+						/>
+					</CustomModalSearch>
+				}
 
 				<CustomModalBody>
 					{children}
@@ -83,6 +96,12 @@ const CustomModalHeader = styled(Stack)({
 	h4: {
 		fontWeight: 800,
 	}
+})
+
+const ModalBackBtn = styled(Stack)({
+	left: 20,
+	position: 'absolute',
+	cursor: 'pointer'
 })
 
 const ModalCloseBun = styled(Stack)({

@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Box, Stack, Tab, Tabs, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
+import { useNavigate } from "react-router-dom";
 
+/* Icons */
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import NorthEastIcon from '@mui/icons-material/NorthEast';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
@@ -12,13 +14,51 @@ import CachedIcon from '@mui/icons-material/Cached';
 import AddIcon from '@mui/icons-material/Add';
 
 import { textEllipsis } from "../utils";
+import { useGlobalContext } from "../provider";
+import { KeyManager } from "../utils/keyManager";
 import { Layout } from "../components/layout";
 import { GlobalSpacing } from "../components/layout/common";
 import { CustomTabPanel } from "../components/tap/customTap";
 import { ethereumImg, usdtImg } from "../assets/image";
+import { UseAccounts } from "../state/accounts";
 const tempAddr = "0xF5B58d7d691EDD32CbBb2F841d91B8eAB4cB1D72";
 
 const Dashboard = () => {
+	const navigate = useNavigate();
+	const [state, { dispatch }] = useGlobalContext();
+	const { addInternalAccount, loadAccounts } = UseAccounts();
+
+
+	const checkAccounts = () => {
+		const accounts = localStorage.getItem('accounts');
+		if (!accounts) {
+			const encryptedWalletData = localStorage.getItem('encryptedWalletData');
+			if (encryptedWalletData) {
+				const decryptData = JSON.parse(KeyManager.decryptData(JSON.parse(encryptedWalletData).encryptedData, state.unlockPassword));
+				dispatch({
+					type: 'walletData',
+					payload: { encryptedMnemonic: decryptData.encryptedMnemonic }
+				})
+			} else {
+				navigate('/unlockwallet');
+			}
+		} else {
+			if (!state.unlockPassword) { return navigate('/unlockwallet') }
+			loadAccounts();
+		}
+	}
+
+	useEffect(() => {
+		checkAccounts();
+	}, [])
+
+	useEffect(() => {
+		const accounts = localStorage.getItem('accounts');
+		if (state.walletData && state.privatePassword !== '' && !accounts) {
+			addInternalAccount('Account1');
+		}
+	}, [state.walletData, state.privatePassword])
+
 	const [tabValue, setTabValue] = React.useState(1);
 
 	const onChangeTab = (e: any, newValue: number) => {

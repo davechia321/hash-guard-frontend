@@ -1,7 +1,7 @@
 interface Account {
     name: string,
     publicKey: string,
-    privateKey: string
+    privateKey: string,
 }
 
 interface EncryptedAccount {

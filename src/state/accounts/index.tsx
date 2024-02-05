@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useGlobalContext } from "../../provider"
 import { ethers } from "ethers";
 import { KeyManager } from "../../utils/keyManager";
@@ -7,21 +7,25 @@ export const UseAccounts = () => {
     const [state, { dispatch }] = useGlobalContext();
 
     const loadAccounts = () => {
-        let lockedAccountsData: string[] = JSON.parse(localStorage.getItem("accounts") || "[]")
-        let accountsData: EncryptedAccount[] = lockedAccountsData.map(encryptedAccount => {
-            return JSON.parse(KeyManager.decryptData(encryptedAccount, state.unlockPassword))
-        })
-        dispatch({
-            type: "accounts",
-            payload: accountsData
-        })
+        try {
+            let lockedAccountsData: string[] = JSON.parse(localStorage.getItem("accounts") || "[]")
+            let accountsData: EncryptedAccount[] = lockedAccountsData.map(encryptedAccount => {
+                return JSON.parse(KeyManager.decryptData(encryptedAccount, state.unlockPassword))
+            })
+            dispatch({
+                type: "accounts",
+                payload: accountsData
+            })
+        } catch (error) {
+            return error;
+        }
     }
 
     const saveAccounts = (accountsData: EncryptedAccount[]) => {
         let lockedAccountsData: string[] = accountsData.map(account => {
-            return KeyManager.encryptData(JSON.stringify(account), state.unlockPassword)
+            return KeyManager.encryptData(JSON.stringify(account), state.unlockPassword);
         })
-        localStorage.setItem("accounts", JSON.stringify(lockedAccountsData))
+        localStorage.setItem("accounts", JSON.stringify(lockedAccountsData));
         dispatch({
             type: "accounts",
             payload: accountsData
@@ -29,7 +33,7 @@ export const UseAccounts = () => {
     }
 
     const clearAccounts = () => {
-        localStorage.removeItem("accounts")
+        localStorage.removeItem("accounts");
     }
 
     const newAccountId = useMemo(() => {
@@ -41,25 +45,26 @@ export const UseAccounts = () => {
 
     const addAccount = (name: string, privateKy: string) => {
         const encryptedPrivateKey = KeyManager.encryptData(privateKy, state.privatePassword);
+
         const newAccount: EncryptedAccount = {
             name: name,
             isImported: false,
-            publicKey: ethers.utils.computeAddress(encryptedPrivateKey),
+            publicKey: ethers.utils.computeAddress(privateKy),
             encryptedPrivateKey: encryptedPrivateKey
         }
         saveAccounts([...state.accounts, newAccount]);
     }
 
     const addInternalAccount = (name: string) => {
-        if (state.privatePassword == "" || !state.privatePassword) throw new Error("private keys are not unlocked");
+        if (state.privatePassword === "" || !state.privatePassword) throw new Error("private keys are not unlocked");
         const encryptedMnemonic = state.walletData.encryptedMnemonic;
         const mnemonic = KeyManager.unlockMnemonic(encryptedMnemonic, state.privatePassword);
         const privateKeys = KeyManager.getPrivateKeys(mnemonic, newAccountId + 1);
-        addAccount(name, privateKeys[newAccountId])
+        addAccount(name, privateKeys[newAccountId]);
     }
 
     const addAccountFromPrivateKey = (name: string, privateKey: string) => {
-        if (state.privatePassword == "" || !state.privatePassword) throw new Error("private keys are not unlocked");
+        if (state.privatePassword === "" || !state.privatePassword) throw new Error("private keys are not unlocked");
         if (!ethers.utils.isHexString(privateKey, 32)) throw new Error("Private key is invalid");
         addAccount(name, privateKey);
     }

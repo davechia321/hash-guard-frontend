@@ -2,7 +2,7 @@ import React from "react";
 import { styled } from "@mui/material/styles";
 
 import { GlobalSpacing } from "./common";
-import { SelectChain } from "../selectChain";
+import { SelectChain } from "../seleteChain";
 import { SelectAccount } from "../selectAcount";
 import { SettingMenu } from "../settingMenu";
 

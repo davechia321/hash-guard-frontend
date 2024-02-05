@@ -23,8 +23,21 @@ const UseChains = () => {
         })
     }
 
+    const loadSelectedChain = () => {
+        const chainData: Chain = JSON.parse(localStorage.getItem('selectedChain') || "{}");
+        dispatch({
+            type: 'selectedChain',
+            payload: chainData
+        })
+    }
+
+    const saveDefaultChain = (newChainData: Chain) => {
+        localStorage.setItem('selectedChain', JSON.stringify(newChainData));
+        loadSelectedChain();
+    }
+
     return {
-        loadChains, saveChains, addChain
+        loadChains, saveChains, addChain, loadSelectedChain, saveDefaultChain
     }
 }
 

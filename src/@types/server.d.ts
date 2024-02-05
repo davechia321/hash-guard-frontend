@@ -10,3 +10,7 @@ declare module 'react-notifications';
 interface ComPropsObject {
   [key: string]: any
 }
+
+interface TestProvider {
+  [key:string]:any
+}

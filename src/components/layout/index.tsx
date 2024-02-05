@@ -1,7 +1,7 @@
 import React from "react";
 import { styled } from "@mui/material/styles";
-import { Stack, Typography } from "@mui/material";
-import { logoImg } from "../../assets/image";
+import { Stack } from "@mui/material";
+// import { logoImg } from "../../assets/image";
 import { Header } from "./header";
 
 interface LayoutProps {
@@ -58,24 +58,24 @@ const LayoutContainer = styled(Stack)(({ theme }) => ({
 	// },
 }))
 
-const DeskTopHeaderWrapper = styled(Stack)(({ theme }) => ({
-	gap: 10,
-	height: 75,
-	display: "flex",
-	flexDirection: "row",
-	alignItems: "center",
-	justifyContent: "center",
+// const DeskTopHeaderWrapper = styled(Stack)(({ theme }) => ({
+// 	gap: 10,
+// 	height: 75,
+// 	display: "flex",
+// 	flexDirection: "row",
+// 	alignItems: "center",
+// 	justifyContent: "center",
 
-	h2: {
-		fontWeight: 800,
-		letterSpacing: 5,
-		textTransform: "uppercase",
-		fontFamily: "monospace",
-	},
+// 	h2: {
+// 		fontWeight: 800,
+// 		letterSpacing: 5,
+// 		textTransform: "uppercase",
+// 		fontFamily: "monospace",
+// 	},
 
-	[theme.breakpoints.down("sm")]: {
-		display: "none",
-	},
-}))
+// 	[theme.breakpoints.down("sm")]: {
+// 		display: "none",
+// 	},
+// }))
 
 export { Layout };

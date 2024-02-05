@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Stack, Typography } from "@mui/material";
-import { styled } from "@mui/material/styles";
+// import { styled } from "@mui/material/styles";
 import { ComponentContainer, ComponentWrapper } from "../components/styles";
 import { CustomCheckbox } from "../components/input/customCheckbox";
 import { Link, useNavigate } from "react-router-dom";

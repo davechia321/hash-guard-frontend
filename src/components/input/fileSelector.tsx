@@ -1,21 +1,62 @@
-import React from "react";
+import React, { useState } from "react";
 import { Stack, Typography, styled } from "@mui/material";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+interface IFileSelectorType {
+	setEncryptedData: any
+}
 
-const FileSelector = () => {
+const FileSelector = ({ setEncryptedData }: IFileSelectorType) => {
+
+	const [fileInfo, setFileInfo] = useState<File>();
+
+	const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+		e.preventDefault();
+	}
+
+	const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+		const file = e.dataTransfer.files[0];
+		if (!file) return;
+		readFile(file);
+	}
+
+	const readFile = (file: File) => {
+		const reader = new FileReader();
+		reader.onload = () => {
+			const fileContent = reader.result as string;
+			setFileInfo(file);
+			setEncryptedData(JSON.parse(fileContent));
+			// Do something with the file content, like displaying it in the UI
+		};
+		reader.readAsText(file);
+	}
+
+	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0];
+		if (!file) return;
+		readFile(file);
+	}
+
 	return (
-		<FileSelectorWrapper>
-			<input type="file" />
+		<FileSelectorWrapper onDragOver={handleDragOver} onDrop={handleDrop}>
+			<input type="file" onChange={handleFileChange} />
 
 			<CloudUploadIcon fontSize="large" />
+			{fileInfo ?
+				<Typography variant="h2">
+					{fileInfo.name}
+				</Typography>
+				:
+				<>
+					<Typography variant="h2">
+						Drag & drop any file here
+					</Typography>
 
-			<Typography variant="h2">
-				Drag & drop any file here
-			</Typography>
+					<Typography variant="h5">
+						Or <Typography variant="h5" component="span">browse file</Typography> from device
+					</Typography>
+				</>
+			}
 
-			<Typography variant="h5">
-				Or <Typography variant="h5" component="span">browse file</Typography> from device
-			</Typography>
 		</FileSelectorWrapper>
 	)
 }

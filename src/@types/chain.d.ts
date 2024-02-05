@@ -1,7 +1,9 @@
 interface Chain {
-    name: string;
-    rpcURL: string;
     chainId: number;
+    rpcUrl: string;
     currencySymbol: string;
-    blockExplorer?: string;
+    networkName: string;
+    explorerUrl: string;
+    network: string;
+    img?: string
 }
