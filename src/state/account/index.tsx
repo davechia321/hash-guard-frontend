@@ -4,11 +4,9 @@ import { useGlobalContext } from "../../provider";
 export const UseAccount = () => {
     const [state, { dispatch }] = useGlobalContext();
 
-    const getBalance = async () => {
+    const getSelectedBalance = async () => {
         if (state.selectedChain.rpcUrl !== '' && state.selectedAccount.publicKey !== '') {
-            const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
-            const balanceOf = await provider.getBalance(state.selectedAccount.publicKey);
-            const balance = Number(ethers.utils.formatEther(balanceOf));
+            const balance = await getBalance(state.selectedAccount.publicKey);
             if (balance !== state.selectedAccount.balance) {
                 dispatch({
                     type: 'selectedAccount',
@@ -26,10 +24,17 @@ export const UseAccount = () => {
 
     }
 
-    const getBalnces = async () => {
+    const getBalance = async (address: string) => {
+        const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
+        const balanceOf = await provider.getBalance(address);
+        const balance = Number(ethers.utils.formatEther(balanceOf));
+        return balance;
+    }
+
+    const getTokenBalances = async () => {
 
     }
 
-    return { getBalance, getBalnces }
+    return { getSelectedBalance, getTokenBalances, getBalance }
 
 }

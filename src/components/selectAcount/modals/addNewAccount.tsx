@@ -12,20 +12,13 @@ interface AddNewAccountProps {
 }
 
 export const AddNewAccount = ({ close, setModalType, setPrevModal }: AddNewAccountProps) => {
-    const [state, { dispatch }] = useGlobalContext();
-    const { addInternalAccount } = UseAccounts();
-    const [accountLength, setAccountLength] = useState<number>(0);
+    const [, { dispatch }] = useGlobalContext();
+    const { addInternalAccount, newAccountId } = UseAccounts();
     const [accountName, setAccountName] = useState<string>('');
 
     useEffect(() => {
         setPrevModal('addAccount');
     }, [setPrevModal]);
-
-    useEffect(() => {
-        const length = state.accounts.filter((account: EncryptedAccount) => account.isImported === false).length;
-        setAccountLength(length);
-        setAccountName(`Account ${length + 1}`);
-    }, [state.accounts]);
 
     const onPrivatePasswordChange = (value: string) => {
         dispatch({
@@ -36,7 +29,7 @@ export const AddNewAccount = ({ close, setModalType, setPrevModal }: AddNewAccou
 
     const handleCreateAccount = () => {
         let name = accountName;
-        if (accountName === '') name = `Account ${accountLength + 1}`;
+        if (accountName === '') name = `Account ${newAccountId + 1}`;
         addInternalAccount(name);
         close();
     }
@@ -46,7 +39,7 @@ export const AddNewAccount = ({ close, setModalType, setPrevModal }: AddNewAccou
             <Typography>Account name</Typography>
             <TextField
                 hiddenLabel
-                placeholder={`Account ${accountLength + 1}`}
+                placeholder={`Account ${newAccountId + 1}`}
                 size="small"
                 onChange={(e) => setAccountName(e.target.value)}
             />

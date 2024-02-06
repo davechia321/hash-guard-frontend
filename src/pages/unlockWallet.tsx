@@ -29,7 +29,7 @@ const UnlockWallet = () => {
 	useEffect(() => {
 		const accounts = localStorage.getItem("accounts");
 		if (!accounts) {
-			navigate('/createwallet');
+			navigate('/welcome');
 		}
 		if (unlockPassword !== '') {
 			dispatch({

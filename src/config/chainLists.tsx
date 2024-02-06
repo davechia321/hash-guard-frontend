@@ -37,7 +37,7 @@ export const ChainLists = {
     },
     base: {
         chainId: 8453,
-        rpcUrl: 'https://base-pokt.nodies.app/',
+        rpcUrl: 'https://base.drpc.org/',
         currencySymbol: 'ETH',
         networkName: 'Base Mainnet',
         explorerUrl: 'https://basescan.org/',

@@ -24,7 +24,7 @@ import { UseAccount } from "../state/account";
 const Dashboard = () => {
 	const [state] = useGlobalContext();
 	const { addInternalAccount } = UseAccounts();
-	const { getBalance } = UseAccount();
+	const { getSelectedBalance } = UseAccount();
 	const [tabValue, setTabValue] = React.useState(1);
 
 	useEffect(() => {
@@ -36,7 +36,7 @@ const Dashboard = () => {
 
 	useEffect(() => {
 		if (state.selectedAccount && state.selectedChain)
-			getBalance();
+		getSelectedBalance();
 	}, [state.selectedAccount, state.selectedChain])
 
 

@@ -2,8 +2,11 @@ import { useEffect, useMemo } from "react";
 import { useGlobalContext } from "../../provider"
 import { ethers } from "ethers";
 import { KeyManager } from "../../utils/keyManager";
+import { UseAccount } from "../account";
+import constructWithOptions from "styled-components/dist/constructors/constructWithOptions";
 
 export const UseAccounts = () => {
+    const { getBalance } = UseAccount();
     const [state, { dispatch }] = useGlobalContext();
 
     const loadAccounts = () => {
@@ -87,6 +90,26 @@ export const UseAccounts = () => {
         addAccount(name, privateKey);
     }
 
+    const updateAccounts = async (accounts: EncryptedAccount[]) => {
+        return Promise.all(accounts.map(async (account: EncryptedAccount) => {
+            const balance = await getBalance(account.publicKey);
+            if (balance !== state.selectedAccount.balance) {
+                return { ...account, balance };
+            }
+            return account;
+        }))
+    }
+
+    const getBalances = async () => {
+        let accounts = state.accounts;
+        const updatedAccounts = await updateAccounts(accounts);
+
+        dispatch({
+            type: 'accounts',
+            payload: updatedAccounts
+        })
+    }
+
     const removeAccount = (accountName: string) => {
         let encryptedAccount = state.accounts.find((account: EncryptedAccount) => account.name === accountName);
         if (!encryptedAccount) throw new Error("Account not found");
@@ -95,5 +118,5 @@ export const UseAccounts = () => {
         saveAccounts(newAccounts);
     }
 
-    return { loadAccounts, loadAccount, selectAccount, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, removeAccount }
+    return { loadAccounts, loadAccount, selectAccount, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, getBalances, removeAccount }
 }

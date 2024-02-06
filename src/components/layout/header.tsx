@@ -13,13 +13,13 @@ import { UseAccounts } from "../../state/accounts";
 const Header = () => {
 	const navigate = useNavigate();
 	const [state, { dispatch }] = useGlobalContext();
-	const { loadAccounts } = UseAccounts();
+	const { loadAccounts, getBalances } = UseAccounts();
 
 	const checkAccounts = () => {
 		const accounts = localStorage.getItem('accounts');
 		const encryptedWalletData: any = localStorage.getItem('encryptedWalletData');
-
-		if (!accounts && !encryptedWalletData) {
+		console.log(encryptedWalletData, state.unlockPassword);
+		if (!encryptedWalletData) {
 			return navigate('/unlockwallet');
 		}
 
@@ -38,11 +38,16 @@ const Header = () => {
 		} else {
 			loadAccounts();
 		}
-	}
+	};
 
 	useEffect(() => {
 		checkAccounts();
-	}, [])
+	}, []);
+
+	useEffect(() => {
+		if (state.accounts.length > 0)
+			getBalances();
+	}, [state.accounts])
 
 	return (
 		<HeaderWrapper>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Stack, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
@@ -9,9 +9,11 @@ import { CustomCheckbox } from "../components/input/customCheckbox";
 import { Link } from "react-router-dom";
 import { FileSelector } from "../components/input/fileSelector";
 import { KeyManager } from "../utils/keyManager";
+import { useGlobalContext } from "../provider";
 
 const RestoreFile = () => {
 	const navigate = useNavigate();
+	const [, { dispatch }] = useGlobalContext();
 	const [agreeTerms, setAgreeTerms] = useState<boolean>(false);
 	const [privatePassword, setPrivatePassword] = useState<string>("");
 	const [password, setPassword] = useState<string>("");
@@ -19,13 +21,28 @@ const RestoreFile = () => {
 
 	const onRestoreOffline = () => {
 		if (password !== '' && privatePassword !== '' && agreeTerms && encryptedData) {
-			const decryptedData: any = KeyManager.unlockWalletData(encryptedData, password);
+			const decryptedData: any = KeyManager.unlockWalletData(encryptedData.encryptedData, password);
 			const decryptedMnemonic = KeyManager.decryptData(String(decryptedData.encryptedMnemonic), privatePassword);
 			if (decryptedMnemonic) {
+				localStorage.setItem('encryptedWalletData', JSON.stringify({ name: encryptedData.encryptedData.name, encryptedData: encryptedData.encryptedData.encryptedData }));
 				navigate("/");
 			}
 		}
 	}
+
+	useEffect(() => {
+		dispatch({
+			type: 'unlockPassword',
+			payload: password
+		})
+	}, [password])
+
+	useEffect(() => {
+		dispatch({
+			type: 'privatePassword',
+			payload: privatePassword
+		})
+	}, [privatePassword])
 
 	return (
 		<ComponentWrapper>
@@ -42,12 +59,12 @@ const RestoreFile = () => {
 					<FileSelector setEncryptedData={setEncryptedData} />
 
 					<CustomTextFieldLabel type="password" label="Private password"
-						onChange={({ target }: any) => { setPrivatePassword(target.value) }}
+						onChange={setPrivatePassword}
 						value={privatePassword}
 					/>
 
 					<CustomTextFieldLabel type="password" label="Unlock password"
-						onChange={({ target }: any) => { setPassword(target.value) }}
+						onChange={setPassword}
 						value={password}
 					/>
 				</Stack>
