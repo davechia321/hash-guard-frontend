@@ -11,6 +11,7 @@ interface SearchFieldProps {
 interface TextFieldProps {
 	label: string
 	[key: string]: any
+	onChange: any
 }
 
 const SearchField = ({ placeholder, ...props }: SearchFieldProps) => {
@@ -28,7 +29,7 @@ const SearchField = ({ placeholder, ...props }: SearchFieldProps) => {
 	)
 }
 
-const CustomTextFieldLabel = ({ label, ...props }: TextFieldProps) => {
+const CustomTextFieldLabel = ({ label, onChange, ...props }: TextFieldProps) => {
 
 	return (
 		<TextFieldWrapper>
@@ -36,7 +37,7 @@ const CustomTextFieldLabel = ({ label, ...props }: TextFieldProps) => {
 				{label}
 			</Typography>
 
-			<CustomTextField variant="outlined" {...props} />
+			<CustomTextField onChange={(e) => onChange(e.target.value)} variant="outlined" {...props} />
 		</TextFieldWrapper>
 	)
 }

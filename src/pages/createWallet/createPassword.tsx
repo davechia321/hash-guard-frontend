@@ -19,7 +19,6 @@ export const CreatePassword = ({ nextStep }: CreatePasswordProps) => {
     const onCreateWallet = () => {
         if (agreeTerms) nextStep(passValue);
     }
-
     return (
         <>
             <Typography variant="h1">

@@ -13,5 +13,6 @@ interface GlobalContextData {
   currentAccountAddress: string?,
   unloackPassword: string,
   privatePassword: string,
-  selectedChain: Chain
+  selectedChain: Chain,
+  selectedAccount: EncryptedAccount
 }

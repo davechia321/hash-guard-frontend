@@ -20,6 +20,13 @@ const INIT_STATE: GlobalContextData = {
     explorerUrl: '',
     network: '',
     img: ''
+  },
+  selectedAccount: {
+    name: '',
+    encryptedPrivateKey: '',
+    isImported: false,
+    publicKey: '',
+    balance: 0
   }
 }
 

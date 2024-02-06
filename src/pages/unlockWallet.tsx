@@ -1,16 +1,16 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useState } from "react";
 import { styled } from "@mui/material/styles";
 import { Stack, TextField, Typography } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
 
 import { ActiveButton } from "../components/button/customButton";
-import { KeyManager } from "../utils/keyManager";
+// import { KeyManager } from "../utils/keyManager";
 import { UseAccounts } from "../state/accounts";
 import { useGlobalContext } from "../provider";
 
 const UnlockWallet = () => {
-	const [state, { dispatch }] = useGlobalContext();
+	const [, { dispatch }] = useGlobalContext();
 
 	const navigate = useNavigate();
 	const { loadAccounts } = UseAccounts();
@@ -37,7 +37,7 @@ const UnlockWallet = () => {
 				payload: unlockPassword
 			})
 		}
-	}, [unlockPassword])
+	}, [unlockPassword, dispatch, navigate])
 
 	return (
 		<UnlockWalletWrapper>

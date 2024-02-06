@@ -8,5 +8,6 @@ interface EncryptedAccount {
     name: string,
     isImported: boolean,
     publicKey: string,
-    encryptedPrivateKey: string
+    encryptedPrivateKey: string,
+    balance: number
 }

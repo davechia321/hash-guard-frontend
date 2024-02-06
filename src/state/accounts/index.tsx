@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useGlobalContext } from "../../provider"
 import { ethers } from "ethers";
 import { KeyManager } from "../../utils/keyManager";
@@ -19,6 +19,23 @@ export const UseAccounts = () => {
         } catch (error) {
             return error;
         }
+    }
+
+    const loadAccount = () => {
+        try {
+            let loadAccountData = JSON.parse(localStorage.getItem('selectedAccount') || "{}");
+            dispatch({
+                type: 'selectedAccount',
+                payload: loadAccountData
+            })
+        } catch (error) {
+            return error;
+        }
+    }
+
+    const selectAccount = (accountData: EncryptedAccount) => {
+        localStorage.setItem('selectedAccount', JSON.stringify(accountData));
+        loadAccount();
     }
 
     const saveAccounts = (accountsData: EncryptedAccount[]) => {
@@ -50,7 +67,8 @@ export const UseAccounts = () => {
             name: name,
             isImported: false,
             publicKey: ethers.utils.computeAddress(privateKy),
-            encryptedPrivateKey: encryptedPrivateKey
+            encryptedPrivateKey: encryptedPrivateKey,
+            balance: 0
         }
         saveAccounts([...state.accounts, newAccount]);
     }
@@ -77,5 +95,5 @@ export const UseAccounts = () => {
         saveAccounts(newAccounts);
     }
 
-    return { loadAccounts, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, removeAccount }
+    return { loadAccounts, loadAccount, selectAccount, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, removeAccount }
 }

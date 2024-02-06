@@ -5,7 +5,8 @@ import { Stack, Switch, Typography } from "@mui/material";
 
 import { CustomModal } from "../modal/customModal";
 import { CustomPrimaryButton } from "../button/customButton";
-import { arbitrumImg, ethereumImg, lineaImg, polygonImg } from "../../assets/image";
+import { arbitrumImg, ethereumImg, polygonImg } from "../../assets/image";
+import { UseChains } from "../../state/chains/indext";
 
 interface IChainsListModal {
     open: boolean
@@ -33,10 +34,16 @@ const testChainsList = [
 
 export const ChainsListModal = ({ open, close, chains, activeChain, setActiveChain }: IChainsListModal) => {
     const [showTest, setShowTest] = useState<boolean>(false);
+    const { selectChain } = UseChains();
     const navigate = useNavigate();
     const onToAddNetwork = () => {
         close();
-        navigate("/settings/addnetwork")
+        navigate("/settings/addnetwork");
+    }
+
+    const onSelectChain = (chain: Chain) => {
+        selectChain(chain);
+        close();
     }
     return (
         <CustomModal title="Select a network"
@@ -48,7 +55,7 @@ export const ChainsListModal = ({ open, close, chains, activeChain, setActiveCha
                 <Stack gap={0.1} direction="column">
                     {chains?.map((chain: Chain, key: number) => (
                         <ChainItem key={key}
-                            onClick={() => { setActiveChain(chain.chainId) }}
+                            onClick={() => { onSelectChain(chain) }}
                             active={activeChain === chain.chainId ? "active" : ""}
                         >
                             {chain.img && (
@@ -57,7 +64,7 @@ export const ChainsListModal = ({ open, close, chains, activeChain, setActiveCha
 
                             {!chain.img && (
                                 <Stack className="chain-symbol">
-                                    <Typography variant="h4">{chain.networkName.slice(0, 1)}</Typography>
+                                    <Typography variant="h4">{chain.networkName?.slice(0, 1)}</Typography>
                                 </Stack>
                             )}
 
@@ -89,7 +96,7 @@ export const ChainsListModal = ({ open, close, chains, activeChain, setActiveCha
 
                                 {!chain.symbol && (
                                     <Stack className="chain-symbol">
-                                        <Typography variant="h4">{chain.name.slice(0, 1)}</Typography>
+                                        <Typography variant="h4">{chain.name?.slice(0, 1)}</Typography>
                                     </Stack>
                                 )}
 
@@ -109,39 +116,11 @@ export const ChainsListModal = ({ open, close, chains, activeChain, setActiveCha
     )
 }
 
-const SelectChainWrapper = styled(Stack)({
-    display: "flex",
-    flexDirection: "column",
-})
-
-const SelectChainContainer = styled(Stack)(({ theme }) => ({
-    maxWidth: 250,
-    borderRadius: 15,
-    padding: "3px 10px",
-    cursor: "pointer",
-
-    gap: 5,
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-
-    backgroundColor: theme.palette.common.primaryDark,
-}))
-
 const ChainsContainer = styled(Stack)(({ theme }) => ({
     gap: 15,
     display: "flex",
     flexDirection: "column",
     paddingBottom: 15,
-}))
-
-const ChainIcon = styled(Stack)(({ theme }) => ({
-    justifyContent: 'center',
-    alignItems: 'center',
-    background: '#f2f4f6',
-    borderRadius: '50%',
-    width: '30px',
-    height: '30px',
 }))
 
 const ChainItem = styled(Stack)<{ active: string }>(({ theme, active }) => ({

@@ -13,7 +13,9 @@ import { RestoreWallet } from './pages/restoreWallet';
 import { RestoreOnline } from './pages/restoreOnline';
 import { RestoreFile } from './pages/restoreFile';
 import { UnlockWallet } from './pages/unlockWallet';
-import { AddNetwork, AddNetworkManually, CurrentNetworks } from './pages/networksetting';
+import { AddNetwork } from './pages/addNetwork';
+import { CurrentNetworks } from './pages/currentNetworks';
+import { AddNetworkManually } from './pages/addNetworkManually';
 
 export const Routers = () => {
   const [state] = useGlobalContext();

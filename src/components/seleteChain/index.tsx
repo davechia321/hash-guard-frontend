@@ -76,13 +76,6 @@ const SelectChainContainer = styled(Stack)(({ theme }) => ({
     backgroundColor: theme.palette.common.primaryDark,
 }))
 
-const ChainsContainer = styled(Stack)(({ theme }) => ({
-    gap: 15,
-    display: "flex",
-    flexDirection: "column",
-    paddingBottom: 15,
-}))
-
 const ChainIcon = styled(Stack)(({ theme }) => ({
     justifyContent: 'center',
     alignItems: 'center',
@@ -90,44 +83,4 @@ const ChainIcon = styled(Stack)(({ theme }) => ({
     borderRadius: '50%',
     width: '30px',
     height: '30px',
-}))
-
-const ChainItem = styled(Stack)<{ active: string }>(({ theme, active }) => ({
-    gap: 10,
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    position: "relative",
-
-    padding: "15px 20px",
-    cursor: "pointer",
-    backgroundColor: !!active ? theme.palette.common.primaryLight : undefined,
-
-    '&:hover': {
-        backgroundColor: !active ? theme.palette.common.primaryDark : undefined,
-    },
-
-    '&::after': {
-        width: 4,
-        top: 5, left: 5,
-        position: "absolute",
-        height: 'calc(100% - 10px)',
-        content: !!active ? `""` : undefined,
-        backgroundColor: theme.palette.common.primaryMain,
-        borderRadius: 10,
-    },
-
-    ".chain-symbol, img": {
-        width: 35,
-        height: 35,
-        borderRadius: 50,
-    },
-
-    '.chain-symbol': {
-        backgroundColor: theme.palette.common.mainShadow,
-        display: "flex",
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-    }
 }))

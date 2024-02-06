@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { Box, Stack, Tab, Tabs, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { useNavigate } from "react-router-dom";
 
 /* Icons */
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -15,51 +14,31 @@ import AddIcon from '@mui/icons-material/Add';
 
 import { textEllipsis } from "../utils";
 import { useGlobalContext } from "../provider";
-import { KeyManager } from "../utils/keyManager";
 import { Layout } from "../components/layout";
 import { GlobalSpacing } from "../components/layout/common";
 import { CustomTabPanel } from "../components/tap/customTap";
 import { ethereumImg, usdtImg } from "../assets/image";
 import { UseAccounts } from "../state/accounts";
-const tempAddr = "0xF5B58d7d691EDD32CbBb2F841d91B8eAB4cB1D72";
+import { UseAccount } from "../state/account";
 
 const Dashboard = () => {
-	const navigate = useNavigate();
-	const [state, { dispatch }] = useGlobalContext();
-	const { addInternalAccount, loadAccounts } = UseAccounts();
-
-
-	const checkAccounts = () => {
-		const accounts = localStorage.getItem('accounts');
-		if (!accounts) {
-			const encryptedWalletData = localStorage.getItem('encryptedWalletData');
-			if (encryptedWalletData) {
-				const decryptData = JSON.parse(KeyManager.decryptData(JSON.parse(encryptedWalletData).encryptedData, state.unlockPassword));
-				dispatch({
-					type: 'walletData',
-					payload: { encryptedMnemonic: decryptData.encryptedMnemonic }
-				})
-			} else {
-				navigate('/unlockwallet');
-			}
-		} else {
-			if (!state.unlockPassword) { return navigate('/unlockwallet') }
-			loadAccounts();
-		}
-	}
-
-	useEffect(() => {
-		checkAccounts();
-	}, [])
+	const [state] = useGlobalContext();
+	const { addInternalAccount } = UseAccounts();
+	const { getBalance } = UseAccount();
+	const [tabValue, setTabValue] = React.useState(1);
 
 	useEffect(() => {
 		const accounts = localStorage.getItem('accounts');
 		if (state.walletData && state.privatePassword !== '' && !accounts) {
 			addInternalAccount('Account1');
 		}
-	}, [state.walletData, state.privatePassword])
+	}, [state.walletData, state.privatePassword]);
 
-	const [tabValue, setTabValue] = React.useState(1);
+	useEffect(() => {
+		if (state.selectedAccount && state.selectedChain)
+			getBalance();
+	}, [state.selectedAccount, state.selectedChain])
+
 
 	const onChangeTab = (e: any, newValue: number) => {
 		setTabValue(newValue)
@@ -74,14 +53,14 @@ const Dashboard = () => {
 			<DashboardWrpper>
 				<AddressContainer onClick={onCopyAddress}>
 					<Typography variant="h6">
-						{textEllipsis(tempAddr, 7)}
+						{textEllipsis(state.selectedAccount ? state.selectedAccount.publicKey : '', 7)}
 					</Typography>
 
 					<ContentCopyIcon fontSize="small" />
 				</AddressContainer>
 
 				<Typography variant="h1">
-					0 ETH
+					{state.selectedAccount.balance} {state.selectedChain.currencySymbol}
 				</Typography>
 
 				<Stack gap={2} direction="row" alignItems="center">

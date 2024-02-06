@@ -39,4 +39,4 @@ const textEllipsis = (text: string, start: number = 5, end: number = 5) => {
 	return text;
 }
 
-export { saveToFile, getSeed, textEllipsis,displayString };
+export { saveToFile, getSeed, textEllipsis, displayString };

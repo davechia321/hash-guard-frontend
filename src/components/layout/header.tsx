@@ -1,12 +1,49 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 
 import { GlobalSpacing } from "./common";
 import { SelectChain } from "../seleteChain";
 import { SelectAccount } from "../selectAcount";
 import { SettingMenu } from "../settingMenu";
+import { useGlobalContext } from "../../provider";
+import { KeyManager } from "../../utils/keyManager";
+import { UseAccounts } from "../../state/accounts";
 
 const Header = () => {
+	const navigate = useNavigate();
+	const [state, { dispatch }] = useGlobalContext();
+	const { loadAccounts } = UseAccounts();
+
+	const checkAccounts = () => {
+		const accounts = localStorage.getItem('accounts');
+		const encryptedWalletData: any = localStorage.getItem('encryptedWalletData');
+
+		if (!accounts && !encryptedWalletData) {
+			return navigate('/unlockwallet');
+		}
+
+		if (!state.unlockPassword) {
+			return navigate('/unlockwallet');
+		}
+		const decryptData = JSON.parse(KeyManager.decryptData(JSON.parse(encryptedWalletData).encryptedData, state.unlockPassword));
+		dispatch({
+			type: 'walletData',
+			payload: { encryptedMnemonic: decryptData.encryptedMnemonic }
+		});
+
+		if (!accounts) {
+		} else if (!state.unlockPassword) {
+			return navigate('/unlockwallet');
+		} else {
+			loadAccounts();
+		}
+	}
+
+	useEffect(() => {
+		checkAccounts();
+	}, [])
+
 	return (
 		<HeaderWrapper>
 			<SelectChain />

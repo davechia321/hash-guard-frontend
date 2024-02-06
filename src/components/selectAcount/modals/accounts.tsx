@@ -1,87 +1,53 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { styled } from "@mui/material/styles";
 import { Stack, Typography } from "@mui/material";
 import Jazzicon from "react-jazzicon/dist/Jazzicon";
-
+import { ethers } from "ethers";
 import AddIcon from '@mui/icons-material/Add';
 
 import { getSeed, textEllipsis } from "../../../utils";
 import { CustomPrimaryButton } from "../../button/customButton";
 import { AccountMoreDetails } from './accountMorDetails';
+import { useGlobalContext } from "../../../provider";
+import { UseAccounts } from "../../../state/accounts";
 
 interface IAcocuntsProps {
     activeAddr: string
-    setActiveAddr: any
     setModalType: any
     setPrevModal: any
+    close: any
 }
 
-const accountsList = [
-    {
-        name: "Account-1",
-        address: "0xBb44da3DAeC07F8dB42DeCB76bCBa0900A1C7d50",
-        balanceUSD: "$0.00USD",
-        balance: "0 MATIC",
-    }, {
-        name: "Account-2",
-        address: "0xf72FB5f2728C3B63a35c98c4A01417cc82D3983B",
-        balanceUSD: "$0.00USD",
-        balance: "0 MATIC",
-    }, {
-        name: "Account-3",
-        address: "0xF79a17Ab4857Bd6D64d3309AC6dF4Cf522B7bF45",
-        balanceUSD: "$0.00USD",
-        balance: "0 MATIC",
-    }, {
-        name: "Account-4",
-        address: "0x4b082a63C0aDF2b6F903e456fA9eF3cDda4a9E73",
-        balanceUSD: "$0.00USD",
-        balance: "0 MATIC",
-    }, {
-        name: "Account-5",
-        address: "0x5Afb7c8a84e4941DeAdD1c474cE036ABc740cE9e",
-        balanceUSD: "$0.00USD",
-        balance: "0 MATIC",
-    }, {
-        name: "Account-6",
-        address: "0xDe453633Ef31F117598B684277c31966d1ef8b54",
-        balanceUSD: "$0.00USD",
-        balance: "0 MATIC",
-    }, {
-        name: "Account-7",
-        address: "0xFb88C22E4D6D49441eE6FeE8c4D39C0654051224",
-        balanceUSD: "$0.00USD",
-        balance: "0 MATIC",
-    }, {
-        name: "Account-8",
-        address: "0xEA6f766751A0715f4f9D1c82c2d0F99492413354",
-        balanceUSD: "$0.00USD",
-        balance: "0 MATIC",
-    },
-]
+export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAcocuntsProps) => {
+    const [state] = useGlobalContext();
+    const { selectAccount } = UseAccounts();
 
-export const Accounts = ({ activeAddr, setActiveAddr, setModalType, setPrevModal }: IAcocuntsProps) => {
     useEffect(() => {
         setPrevModal('');
-    }, [setPrevModal])
+    }, [setPrevModal]);
+
+    const onSelectAccount = (account: EncryptedAccount) => {
+        selectAccount(account);
+        close();
+    }
     return (
         <AccountsContainer>
             <Stack gap={0.1} direction="column">
-                {accountsList.map((account, key: number) => (
+                {state.accounts?.map((account: EncryptedAccount, key: number) => (
                     <AccountItem key={key}
-                        onClick={() => { setActiveAddr(account.address) }}
-                        active={activeAddr === account.address ? "active" : ""}
+                        onClick={() => onSelectAccount(account)}
+                        active={activeAddr === account.publicKey ? "active" : ""}
                     >
-                        <Jazzicon diameter={25} seed={getSeed(account.address)} />
+                        <Jazzicon diameter={25} seed={getSeed(account.publicKey)} />
 
                         <Stack gap={0.5} direction="column">
                             <Typography variant="h4">{account.name}</Typography>
-                            <Typography variant="h5">{textEllipsis(account.address, 7)}</Typography>
+                            <Typography variant="h5">{account.publicKey ? textEllipsis(account.publicKey, 7) : ''}</Typography>
                         </Stack>
 
                         <Stack flex={1} gap={0.5} direction="column" justifyContent="space-between" textAlign="right">
-                            <Typography variant="h5">{account.balance}</Typography>
-                            <Typography variant="h5">{account.balanceUSD}</Typography>
+                            <Typography variant="h5">{state.selectedAccount?.balance} {state.selectedChain.currencySymbol}</Typography>
+                            {/* <Typography variant="h5">{account.balanceUSD}</Typography> */}
                         </Stack>
                         <AccountMoreDetails />
                     </AccountItem>
@@ -96,7 +62,7 @@ export const Accounts = ({ activeAddr, setActiveAddr, setModalType, setPrevModal
                     </Typography>
                 </CustomPrimaryButton>
             </Stack>
-        </AccountsContainer>
+        </AccountsContainer >
     )
 }
 

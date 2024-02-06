@@ -12,16 +12,10 @@ import { AddAccount } from "./modals/addAccount";
 import { ImportAccount } from "./modals/importAccount";
 import { AddNewAccount } from "./modals/addNewAccount";
 import { useGlobalContext } from "../../provider";
+import { UseAccounts } from "../../state/accounts";
 
 interface ModalTitle {
     [key: string]: string;
-}
-
-interface IAccountsList {
-    name: string
-    publicKey: string
-    isImported: boolean
-    encryptedPrivateKey: string
 }
 
 const modalTitle: ModalTitle = {
@@ -32,18 +26,28 @@ const modalTitle: ModalTitle = {
 }
 
 export const SelectAccount = () => {
-    const [state, { dispatch }] = useGlobalContext();
+    const [state] = useGlobalContext();
+    const { loadAccount, selectAccount } = UseAccounts();
     const [openMenu, setOpenMenu] = useState<boolean>(false);
     const [activeAddr, setActiveAddr] = useState<string>('');
     const [modalType, setModalType] = useState<string>('moreDetails');
     const [prevModal, setPrevModal] = useState<string>('');
-    const [accountsList, setAccountsList] = useState<IAccountsList[]>([]);
 
     useEffect(() => {
-        if (state.accounts.length > 0) {
-            setAccountsList(state.accounts);
+        const selectedAccount = localStorage.getItem('selectedAccount');
+        if (!selectedAccount) {
+            if (state.accounts.length > 0) {
+                selectAccount(state.accounts[0]);
+            }
+        } else {
+            loadAccount();
         }
-    }, [])
+    }, [state.accounts])
+
+    useEffect(() => {
+        if (state.selectedAccount)
+            setActiveAddr(state.selectedAccount.publicKey);
+    }, [state.selectedAccount])
 
     const handleOpen = () => setOpenMenu(true);
     const handleClose = () => { setOpenMenu(false); setModalType('moreDetails') };
@@ -51,8 +55,8 @@ export const SelectAccount = () => {
     return (
         <SelectAccountWrapper>
             <SelectAccountContainer onClick={handleOpen}>
-                <Jazzicon diameter={25} seed={getSeed(activeAddr)} />
-                <Typography variant="h4">Account</Typography>
+                <Jazzicon diameter={25} seed={getSeed(state.selectedAccount ? state.selectedAccount.publicKey : '')} />
+                <Typography variant="h4">{state.selectedAccount?.name}</Typography>
                 <KeyboardArrowDownIcon fontSize="small" />
             </SelectAccountContainer>
 
@@ -67,9 +71,9 @@ export const SelectAccount = () => {
                 {modalType === 'moreDetails' ?
                     <Accounts
                         activeAddr={activeAddr}
-                        setActiveAddr={setActiveAddr}
                         setModalType={setModalType}
                         setPrevModal={setPrevModal}
+                        close={handleClose}
                     /> : modalType === 'addAccount' ?
                         <AddAccount
                             setModalType={setModalType}
