@@ -36,7 +36,7 @@ const Dashboard = () => {
 
 	useEffect(() => {
 		if (state.selectedAccount && state.selectedChain)
-		getSelectedBalance();
+			getSelectedBalance();
 	}, [state.selectedAccount, state.selectedChain])
 
 
@@ -119,20 +119,18 @@ const Dashboard = () => {
 								<TokenItem>
 									<TokenAvatarContainer symbol="ETH">
 										<Stack className="token_container">
-											<img alt="" src={ethereumImg} className="token_img" />
-											<img alt="" src={ethereumImg} className="mm_avatar_token_img" />
+											<img alt="" src={state.selectedChain.img} className="token_img" />
+											<img alt="" src={state.selectedChain.img} className="mm_avatar_token_img" />
 										</Stack>
-
-										<img alt="" src={ethereumImg} className="chain_img" />
+										<img alt="" src={state.selectedChain.img} className="chain_img" />
 									</TokenAvatarContainer>
 
 									<Stack gap={0.5} direction="column">
 										<Typography variant="h5" component="h4">
-											Ethereum
+											{state.selectedChain.networkName}
 										</Typography>
-
 										<Typography variant="h5">
-											0 ETH
+											{state.selectedAccount.balance} {state.selectedChain.currencySymbol}
 										</Typography>
 									</Stack>
 								</TokenItem>

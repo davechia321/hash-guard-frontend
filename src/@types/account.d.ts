@@ -4,10 +4,17 @@ interface Account {
     privateKey: string,
 }
 
+interface Token {
+    address: string,
+    tokenSymbol: string,
+    tokenDecimal: number
+}
+
 interface EncryptedAccount {
     name: string,
     isImported: boolean,
     publicKey: string,
     encryptedPrivateKey: string,
-    balance: number
+    balance: number,
+    importedTokens: Token[]
 }

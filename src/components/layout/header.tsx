@@ -18,7 +18,6 @@ const Header = () => {
 	const checkAccounts = () => {
 		const accounts = localStorage.getItem('accounts');
 		const encryptedWalletData: any = localStorage.getItem('encryptedWalletData');
-		console.log(encryptedWalletData, state.unlockPassword);
 		if (!encryptedWalletData) {
 			return navigate('/unlockwallet');
 		}

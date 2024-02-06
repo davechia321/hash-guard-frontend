@@ -28,7 +28,6 @@ export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAco
 
     const onSelectAccount = (account: EncryptedAccount) => {
         selectAccount(account);
-        close();
     }
     return (
         <AccountsContainer>
@@ -38,16 +37,18 @@ export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAco
                         onClick={() => onSelectAccount(account)}
                         active={activeAddr === account.publicKey ? "active" : ""}
                     >
-                        <Jazzicon diameter={25} seed={getSeed(account.publicKey)} />
+                        <Stack direction='row' width='95%' onClick={() => close()} >
+                            <Jazzicon diameter={25} seed={getSeed(account.publicKey)} />
 
-                        <Stack gap={0.5} direction="column">
-                            <Typography variant="h4">{account.name}</Typography>
-                            <Typography variant="h5">{account.publicKey ? textEllipsis(account.publicKey, 7) : ''}</Typography>
-                        </Stack>
+                            <Stack gap={0.5} direction="column">
+                                <Typography variant="h4">{account.name}</Typography>
+                                <Typography variant="h5">{account.publicKey ? textEllipsis(account.publicKey, 7) : ''}</Typography>
+                            </Stack>
 
-                        <Stack flex={1} gap={0.5} direction="column" justifyContent="space-between" textAlign="right">
-                            <Typography variant="h5">{state.selectedAccount?.balance} {state.selectedChain.currencySymbol}</Typography>
-                            {/* <Typography variant="h5">{account.balanceUSD}</Typography> */}
+                            <Stack flex={1} gap={0.5} direction="column" justifyContent="space-between" textAlign="right">
+                                <Typography variant="h5">{state.selectedAccount?.balance} {state.selectedChain.currencySymbol}</Typography>
+                                {/* <Typography variant="h5">{account.balanceUSD}</Typography> */}
+                            </Stack>
                         </Stack>
                         <AccountMoreDetails />
                     </AccountItem>

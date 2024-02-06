@@ -26,7 +26,8 @@ export const UseAccounts = () => {
 
     const loadAccount = () => {
         try {
-            let loadAccountData = JSON.parse(localStorage.getItem('selectedAccount') || "{}");
+            let loadAccountData: EncryptedAccount = JSON.parse(localStorage.getItem('selectedAccount') || "{}");
+
             dispatch({
                 type: 'selectedAccount',
                 payload: loadAccountData
@@ -71,7 +72,8 @@ export const UseAccounts = () => {
             isImported: false,
             publicKey: ethers.utils.computeAddress(privateKy),
             encryptedPrivateKey: encryptedPrivateKey,
-            balance: 0
+            balance: 0,
+            importedTokens: []
         }
         saveAccounts([...state.accounts, newAccount]);
     }
@@ -111,11 +113,11 @@ export const UseAccounts = () => {
     }
 
     const removeAccount = (accountName: string) => {
-        let encryptedAccount = state.accounts.find((account: EncryptedAccount) => account.name === accountName);
-        if (!encryptedAccount) throw new Error("Account not found");
-        if (!encryptedAccount.isImported) throw new Error("only imported accounts can be removed");
-        const newAccounts = state.accounts.filter((account: EncryptedAccount) => account.name !== accountName);
-        saveAccounts(newAccounts);
+        // let encryptedAccount = state.accounts.find((account: EncryptedAccount) => account.name === accountName);
+        // if (!encryptedAccount) throw new Error("Account not found");
+        // if (!encryptedAccount.isImported) throw new Error("only imported accounts can be removed");
+        // const newAccounts = state.accounts.filter((account: EncryptedAccount) => account.name !== accountName);
+        // saveAccounts(newAccounts);
     }
 
     return { loadAccounts, loadAccount, selectAccount, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, getBalances, removeAccount }

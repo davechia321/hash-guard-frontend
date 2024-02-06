@@ -1,9 +1,10 @@
 import { ethers } from "ethers";
 import { useGlobalContext } from "../../provider";
+// import { UseAccounts } from "../accounts";
 
 export const UseAccount = () => {
     const [state, { dispatch }] = useGlobalContext();
-
+    // const { loadAccount } = UseAccounts();
     const getSelectedBalance = async () => {
         if (state.selectedChain.rpcUrl !== '' && state.selectedAccount.publicKey !== '') {
             const balance = await getBalance(state.selectedAccount.publicKey);
@@ -24,6 +25,14 @@ export const UseAccount = () => {
 
     }
 
+    const addTokenList = (newTokenData: Token) => {
+        // const account: EncryptedAccount = state.selectedAccount;
+        // account.importedTokens = [...account.importedTokens, newTokenData];
+
+        // localStorage.setItem('selectedAccount', JSON.stringify(account));
+        // loadAccount();
+    }
+
     const getBalance = async (address: string) => {
         const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
         const balanceOf = await provider.getBalance(address);
@@ -31,10 +40,10 @@ export const UseAccount = () => {
         return balance;
     }
 
-    const getTokenBalances = async () => {
+    const getTokensBalance = async () => {
 
     }
 
-    return { getSelectedBalance, getTokenBalances, getBalance }
+    return { getSelectedBalance, getTokensBalance, getBalance, addTokenList }
 
 }

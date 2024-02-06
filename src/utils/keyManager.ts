@@ -41,7 +41,6 @@ class KeyManager {
 	}
 
 	static unlockWalletData(encryptedWalletData: EncryptedWalletData, unlockPassword: string): WalletData {
-		console.log(encryptedWalletData.encryptedData);
 		const walletData = JSON.parse(KeyManager.decryptData(encryptedWalletData.encryptedData, unlockPassword));
 		return walletData
 	}
