@@ -19,6 +19,9 @@ export const UseAccounts = () => {
                 type: "accounts",
                 payload: accountsData
             })
+            if (!state.selectedAccount) {
+                selectAccount(accountsData[0]);
+            }
         } catch (error) {
             return error;
         }
@@ -73,7 +76,7 @@ export const UseAccounts = () => {
             publicKey: ethers.utils.computeAddress(privateKy),
             encryptedPrivateKey: encryptedPrivateKey,
             balance: 0,
-            importedTokens: []
+            importedTokens: {}
         }
         saveAccounts([...state.accounts, newAccount]);
     }
@@ -113,11 +116,11 @@ export const UseAccounts = () => {
     }
 
     const removeAccount = (accountName: string) => {
-        // let encryptedAccount = state.accounts.find((account: EncryptedAccount) => account.name === accountName);
-        // if (!encryptedAccount) throw new Error("Account not found");
-        // if (!encryptedAccount.isImported) throw new Error("only imported accounts can be removed");
-        // const newAccounts = state.accounts.filter((account: EncryptedAccount) => account.name !== accountName);
-        // saveAccounts(newAccounts);
+        let encryptedAccount = state.accounts.find((account: EncryptedAccount) => account.name === accountName);
+        if (!encryptedAccount) throw new Error("Account not found");
+        if (!encryptedAccount.isImported) throw new Error("only imported accounts can be removed");
+        const newAccounts = state.accounts.filter((account: EncryptedAccount) => account.name !== accountName);
+        saveAccounts(newAccounts);
     }
 
     return { loadAccounts, loadAccount, selectAccount, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, getBalances, removeAccount }

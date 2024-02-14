@@ -27,7 +27,7 @@ const INIT_STATE: GlobalContextData = {
     isImported: false,
     publicKey: '',
     balance: 0,
-    importedTokens: []
+    importedTokens: {}
   },
 }
 

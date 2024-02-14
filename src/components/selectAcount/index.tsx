@@ -27,7 +27,7 @@ const modalTitle: ModalTitle = {
 
 export const SelectAccount = () => {
     const [state] = useGlobalContext();
-    const { loadAccount, selectAccount } = UseAccounts();
+    const { loadAccount, selectAccount, getBalances } = UseAccounts();
     const [openMenu, setOpenMenu] = useState<boolean>(false);
     const [activeAddr, setActiveAddr] = useState<string>('');
     const [modalType, setModalType] = useState<string>('moreDetails');
@@ -48,6 +48,11 @@ export const SelectAccount = () => {
         if (state.selectedAccount)
             setActiveAddr(state.selectedAccount.publicKey);
     }, [state.selectedAccount])
+
+    useEffect(() => {
+        if (openMenu)
+            getBalances();
+    }, [openMenu])
 
     const handleOpen = () => setOpenMenu(true);
     const handleClose = () => { setOpenMenu(false); setModalType('moreDetails') };

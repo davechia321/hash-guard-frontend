@@ -1,5 +1,6 @@
-import React, { useEffect } from "react";
-import { Box, Stack, Tab, Tabs, Typography } from "@mui/material";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Box, Divider, Stack, Tab, Tabs, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 /* Icons */
@@ -20,12 +21,22 @@ import { CustomTabPanel } from "../components/tap/customTap";
 import { ethereumImg, usdtImg } from "../assets/image";
 import { UseAccounts } from "../state/accounts";
 import { UseAccount } from "../state/account";
+import { Item } from "../components/Item";
+import { CustomModal } from "../components/modal/customModal";
+import { CustomTextFieldLabel } from "../components/input/customTextField";
+import { ActiveButton } from "../components/button/customButton";
 
 const Dashboard = () => {
 	const [state] = useGlobalContext();
+	const navigate = useNavigate();
 	const { addInternalAccount } = UseAccounts();
-	const { getSelectedBalance } = UseAccount();
+	const { getSelectedBalance, getTokensBalance, getTokenMetadata, addTokenList } = UseAccount();
 	const [tabValue, setTabValue] = React.useState(1);
+	const [tokenModal, setTokenModal] = useState<boolean>(false);
+
+	const [tokenContractAddress, setTokenContractAddress] = useState<string>('');
+	const [tokenSymbol, setTokenSymbol] = useState<string>('');
+	const [tokenDecimal, setTokenDecimal] = useState<number>(0);
 
 	useEffect(() => {
 		const accounts = localStorage.getItem('accounts');
@@ -39,6 +50,19 @@ const Dashboard = () => {
 			getSelectedBalance();
 	}, [state.selectedAccount, state.selectedChain])
 
+	useEffect(() => {
+		(async () => {
+			if (tokenContractAddress.length !== 42) return;
+			if (!/^(0x)?[0-9a-f]{40}$/i.test(tokenContractAddress)) return;
+			const tokenMetadata = await getTokenMetadata(tokenContractAddress);
+			setTokenSymbol(tokenMetadata.symbol);
+			setTokenDecimal(tokenMetadata.decimal);
+		})()
+	}, [tokenContractAddress])
+
+	useEffect(() => {
+		getTokensBalance(state.selectedAccount);
+	}, [state.selectedAccount])
 
 	const onChangeTab = (e: any, newValue: number) => {
 		setTabValue(newValue)
@@ -46,6 +70,19 @@ const Dashboard = () => {
 
 	const onCopyAddress = () => {
 
+	}
+
+	const onImportTokenModalOpen = () => setTokenModal(true);
+	const onImportTokenModalClose = () => setTokenModal(false);
+
+	const handleImportToken = () => {
+		addTokenList({ address: tokenContractAddress, tokenBalance: 0, tokenDecimal, tokenSymbol });
+		onImportTokenModalClose();
+	}
+
+
+	const onSendClick = () => {
+		navigate('/send');
 	}
 
 	return (
@@ -64,7 +101,7 @@ const Dashboard = () => {
 				</Typography>
 
 				<Stack gap={2} direction="row" alignItems="center">
-					<ActiveButtonContainer>
+					<ActiveButtonContainer onClick={onSendClick} >
 						<Stack className="activeicon-container">
 							<NorthEastIcon fontSize="small" />
 						</Stack>
@@ -116,48 +153,29 @@ const Dashboard = () => {
 					<CustomTabPanel value={tabValue} index={1}>
 						<TabContainer>
 							<Stack gap={0.5} direction="column">
-								<TokenItem>
-									<TokenAvatarContainer symbol="ETH">
-										<Stack className="token_container">
-											<img alt="" src={state.selectedChain.img} className="token_img" />
-											<img alt="" src={state.selectedChain.img} className="mm_avatar_token_img" />
-										</Stack>
-										<img alt="" src={state.selectedChain.img} className="chain_img" />
-									</TokenAvatarContainer>
-
-									<Stack gap={0.5} direction="column">
-										<Typography variant="h5" component="h4">
-											{state.selectedChain.networkName}
-										</Typography>
-										<Typography variant="h5">
-											{state.selectedAccount.balance} {state.selectedChain.currencySymbol}
-										</Typography>
-									</Stack>
-								</TokenItem>
-
-								<TokenItem>
-									<TokenAvatarContainer symbol="ETH">
-										<Stack className="token_container">
-											<img alt="" src={usdtImg} className="token_img" />
-											<img alt="" src={usdtImg} className="mm_avatar_token_img" />
-										</Stack>
-
-										<img alt="" src={ethereumImg} className="chain_img" />
-									</TokenAvatarContainer>
-
-									<Stack gap={0.5} direction="column">
-										<Typography variant="h5" component="h4">
-											USDT
-										</Typography>
-
-										<Typography variant="h5">
-											0 USDT
-										</Typography>
-									</Stack>
-								</TokenItem>
+								<Item
+									img={state.selectedChain.img}
+									chainImg={state.selectedChain.img}
+									networkName={state.selectedChain.networkName}
+									currencySymbol={state.selectedChain.currencySymbol}
+									balance={state.selectedAccount.balance}
+								/>
+								{Object.keys(state.selectedAccount.importedTokens).map((network: string, key: number) => {
+									return (
+										<Item
+											img=""
+											chainImg={state.selectedChain.img}
+											balance={state.selectedAccount.importedTokens[network].tokenBalance}
+											currencySymbol={state.selectedAccount.importedTokens[network].tokenSymbol}
+											networkName={state.selectedAccount.importedTokens[network].tokenSymbol}
+											key={key}
+											address={state.selectedAccount.importedTokens[network].address}
+										/>
+									)
+								})}
 							</Stack>
 
-							<ActiveItemContainer>
+							<ActiveItemContainer onClick={onImportTokenModalOpen}>
 								<AddIcon fontSize="small" />
 								<Typography variant="h5">Import tokens</Typography>
 							</ActiveItemContainer>
@@ -188,6 +206,31 @@ const Dashboard = () => {
 					</CustomTabPanel>
 				</Box>
 			</DashboardWrpper>
+
+			<CustomModal title="Import Token"
+				open={tokenModal}
+				onClose={onImportTokenModalClose}
+				searchState={false}
+				searchLabel=""
+				modalType="moreDetails"
+			>
+				<Stack direction="column">
+					<Divider />
+
+					<Stack gap={2} direction="column" padding={2}>
+
+						<Stack gap={2} direction="column">
+							<CustomTextFieldLabel label="Token contract address" onChange={setTokenContractAddress} />
+							<CustomTextFieldLabel value={tokenSymbol} label="Token symbol" onChange={setTokenSymbol} />
+							<CustomTextFieldLabel value={tokenDecimal} label="Token Decimal" type="number" onChange={setTokenDecimal} />
+						</Stack>
+
+						<ActiveButton onClick={handleImportToken}>
+							<Typography variant="h5">Import</Typography>
+						</ActiveButton>
+					</Stack>
+				</Stack>
+			</CustomModal>
 		</Layout>
 	)
 }
@@ -225,59 +268,6 @@ const TabContainer = styled(Stack)(({ theme }) => ({
 		gap: 20,
 		paddingTop: 15,
 		paddingBottom: 15,
-	}
-}))
-
-const TokenItem = styled(Stack)(({ theme }) => ({
-	gap: 15,
-	display: "flex",
-	flexDirection: "row",
-	padding: "10px 20px",
-	cursor: "pointer",
-
-	h4: {
-		fontWeight: 500,
-	},
-
-	'&:hover': {
-		backgroundColor: theme.palette.common.primaryDark,
-	},
-}))
-
-const TokenAvatarContainer = styled(Stack)<{ symbol?: string }>(({ theme, symbol = "" }) => ({
-	position: "relative",
-
-	img: {
-		borderRadius: 50,
-	},
-
-	'.token_container': {
-		width: 35,
-		height: 35,
-		padding: 6,
-		position: "relative",
-		overflow: "hidden",
-		borderRadius: 50,
-		backgroundColor: theme.palette.common.primaryBorder,
-
-		'.mm_avatar_token_img': {
-			position: "absolute",
-			filter: 'blur(20px)',
-		},
-
-		'.token_img': {
-			width: "100%",
-			height: "100%",
-		},
-	},
-
-	'.chain_img': {
-		width: 17,
-		height: 17,
-		position: "absolute",
-		top: "14%", right: "14%",
-		transform: "scale(1) translate(50%, -50%)",
-		transformOrigin: "100% 0%",
 	}
 }))
 

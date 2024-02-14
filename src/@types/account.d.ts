@@ -7,7 +7,8 @@ interface Account {
 interface Token {
     address: string,
     tokenSymbol: string,
-    tokenDecimal: number
+    tokenDecimal: number,
+    tokenBalance: number
 }
 
 interface EncryptedAccount {
@@ -16,5 +17,7 @@ interface EncryptedAccount {
     publicKey: string,
     encryptedPrivateKey: string,
     balance: number,
-    importedTokens: Token[]
+    importedTokens: {
+        [key: string]: Token
+    }
 }

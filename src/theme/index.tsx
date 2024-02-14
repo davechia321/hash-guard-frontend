@@ -17,6 +17,7 @@ declare module '@mui/material/styles' {
     primaryDark: string
     primaryBorder: string
     disabledColor: string
+    activeColor: string
 
     baseBg: string
     mainBg: string
@@ -63,6 +64,7 @@ const MuiThemeProvider = ({ children }: any) => {
         primaryBorder: "#d6d9dc",
 
         disabledColor: "#d6d9dc",
+        activeColor: "#28a745",
 
         baseBg: "#f2f4f6",
         mainBg: '#ffffff',

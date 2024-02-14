@@ -1,10 +1,12 @@
 import { ethers } from "ethers";
 import { useGlobalContext } from "../../provider";
-// import { UseAccounts } from "../accounts";
+
+
+import ERC20ABI from "../../blockchain/erc20abi.json";
+import { KeyManager } from "../../utils/keyManager";
 
 export const UseAccount = () => {
     const [state, { dispatch }] = useGlobalContext();
-    // const { loadAccount } = UseAccounts();
     const getSelectedBalance = async () => {
         if (state.selectedChain.rpcUrl !== '' && state.selectedAccount.publicKey !== '') {
             const balance = await getBalance(state.selectedAccount.publicKey);
@@ -15,35 +17,110 @@ export const UseAccount = () => {
                 })
             }
         }
+    }
 
-        // let accountsData = state.accounts;
-        // await accountsData.forEach(async (account: EncryptedAccount) => {
-        //     const balance = await provider.getBalance(state.selectedAccount.publicKey);
-        //     console.log(state.selectedAccount.publicKey, balance);
-        //     account.balance = Number(ethers.utils.formatEther(balance));
-        // })
+    const getTokenMetadata = async (address: string) => {
+        const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
+        const contract = new ethers.Contract(address, ERC20ABI, provider);
+        const symbol = await contract.symbol();
+        const decimalBigNum = await contract.decimals();
+        const decimal = ethers.utils.formatUnits(decimalBigNum, 0);
+        return { symbol, decimal: Number(decimal) }
 
     }
 
     const addTokenList = (newTokenData: Token) => {
-        // const account: EncryptedAccount = state.selectedAccount;
-        // account.importedTokens = [...account.importedTokens, newTokenData];
-
-        // localStorage.setItem('selectedAccount', JSON.stringify(account));
-        // loadAccount();
+        const account: EncryptedAccount = state.selectedAccount;
+        account.importedTokens = { ...account.importedTokens, [state.selectedChain.networkName]: newTokenData };
+        let accounts: EncryptedAccount[] = state.accounts;
+        const upgradedAccounts = accounts.map((acc: EncryptedAccount) => {
+            if (acc.name === account.name) {
+                return account;
+            } else {
+                return acc;
+            }
+        });
+        const lockedAccountsData: string[] = upgradedAccounts.map(account => {
+            return KeyManager.encryptData(JSON.stringify(account), state.unlockPassword);
+        })
+        localStorage.setItem('accounts', JSON.stringify(lockedAccountsData));
+        localStorage.setItem('selectedAccount', JSON.stringify(account));
+        dispatch({
+            type: 'selectedAccount',
+            payload: account
+        })
     }
 
     const getBalance = async (address: string) => {
+        try {
+            const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
+            const balanceOf = await provider.getBalance(address);
+            const balance = Number(ethers.utils.formatEther(balanceOf));
+            return balance;
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    const getTokensBalance = async (account: EncryptedAccount) => {
+        let tokensList = account.importedTokens || {};
+        Object.keys(tokensList).map(async (network: string) => {
+            const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
+            const contract = new ethers.Contract(tokensList[network].address, ERC20ABI, provider);
+            const balanceBigNum = await contract.balanceOf(account.publicKey);
+            const balance = ethers.utils.formatUnits(balanceBigNum, tokensList[network].tokenDecimal);
+            tokensList[network] = { ...tokensList[network], tokenBalance: Number(balance) };
+            return tokensList[network];
+        })
+    }
+
+    const sendCoin = async (toAddress: string, amount: string) => {
         const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
-        const balanceOf = await provider.getBalance(address);
-        const balance = Number(ethers.utils.formatEther(balanceOf));
-        return balance;
+        const privateKey = KeyManager.decryptData(state.selectedAccount.encryptedPrivateKey, state.privatePassword);
+        const wallet = new ethers.Wallet(privateKey, provider);
+        const amountToSend = ethers.utils.parseEther(amount);
+        try {
+            const tx = await wallet.sendTransaction({
+                
+            })
+        } catch (error) {
+            
+        }
     }
 
-    const getTokensBalance = async () => {
+    const sendToken = () => {
 
     }
 
-    return { getSelectedBalance, getTokensBalance, getBalance, addTokenList }
+    const getGasFees = async (address: string, symbol: string, to: string, amount: string, decimal: number) => {
+        const value = ethers.utils.parseUnits(amount, decimal);
+        const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
+        const gasPrice = await provider.getGasPrice();
+        // const gasPrice = ethers.utils.formatUnits(gasPriceBigNum, 9);
+        if (symbol === state.selectedChain.currencySymbol) {
+            try {
+                const signer = new ethers.VoidSigner(address, provider);
+                const gasLimit = await signer.estimateGas({ to, value });
+                const maxFee = gasLimit.mul(ethers.BigNumber.from('50'));
+                return { gasLimit: ethers.utils.formatEther(gasLimit.mul(gasPrice)), maxFee: ethers.utils.formatEther(maxFee.mul(gasPrice)) }
+            } catch (error) {
+                console.log(error);
+                return false;
+            }
+        } else {
+            try {
+                const contract = new ethers.Contract(address, ERC20ABI, provider);
+                const gasLimit = await contract.estimateGas.transfer(to, value);
+                const maxFee = gasLimit.mul(ethers.BigNumber.from("50"));
 
+                return { gasLimit: ethers.utils.formatUnits(maxFee.mul(gasPrice), decimal), maxFee: ethers.utils.formatUnits(maxFee.mul(gasPrice), decimal) };
+            } catch (error) {
+                console.log(error);
+                return false;
+            }
+        }
+
+    }
+
+    return { getSelectedBalance, getTokensBalance, getBalance, addTokenList, getTokenMetadata, sendCoin, sendToken, getGasFees }
 }

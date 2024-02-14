@@ -16,6 +16,8 @@ import { UnlockWallet } from './pages/unlockWallet';
 import { AddNetwork } from './pages/addNetwork';
 import { CurrentNetworks } from './pages/currentNetworks';
 import { AddNetworkManually } from './pages/addNetworkManually';
+import { TokenAsset } from './pages/tokenAssets';
+import { Send } from './pages/send';
 
 export const Routers = () => {
   const [state] = useGlobalContext();
@@ -34,6 +36,8 @@ export const Routers = () => {
         <Route path='/settings/network' element={<CurrentNetworks />} />
         <Route path='/settings/addnetwork' element={<AddNetwork />} />
         <Route path='/settings/addnetwork/manually' element={<AddNetworkManually />} />
+        <Route path='/asset/:id' element={<TokenAsset />} />
+        <Route path='/send' element={<Send />} />
       </Routes>
 
       <NotificationContainer />

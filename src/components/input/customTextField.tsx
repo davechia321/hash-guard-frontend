@@ -12,6 +12,8 @@ interface TextFieldProps {
 	label: string
 	[key: string]: any
 	onChange: any
+	type?: string
+	value?: string | number
 }
 
 const SearchField = ({ placeholder, ...props }: SearchFieldProps) => {
@@ -29,15 +31,18 @@ const SearchField = ({ placeholder, ...props }: SearchFieldProps) => {
 	)
 }
 
-const CustomTextFieldLabel = ({ label, onChange, ...props }: TextFieldProps) => {
+const CustomTextFieldLabel = ({ label, type, value, onChange, ...props }: TextFieldProps) => {
 
 	return (
 		<TextFieldWrapper>
 			<Typography variant="h5">
 				{label}
 			</Typography>
-
-			<CustomTextField onChange={(e) => onChange(e.target.value)} variant="outlined" {...props} />
+			{value ?
+				<CustomTextField disabled={label === 'Token Decimal' ? Number(value) > 0 ? true : false : false} value={value || ''} type={type} onChange={(e) => onChange(e.target.value)} variant="outlined" {...props} />
+				:
+				<CustomTextField type={type} onChange={(e) => onChange(e.target.value)} variant="outlined" {...props} />
+			}
 		</TextFieldWrapper>
 	)
 }

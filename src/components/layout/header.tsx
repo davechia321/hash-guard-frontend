@@ -13,7 +13,7 @@ import { UseAccounts } from "../../state/accounts";
 const Header = () => {
 	const navigate = useNavigate();
 	const [state, { dispatch }] = useGlobalContext();
-	const { loadAccounts, getBalances } = UseAccounts();
+	const { loadAccounts } = UseAccounts();
 
 	const checkAccounts = () => {
 		const accounts = localStorage.getItem('accounts');
@@ -30,11 +30,7 @@ const Header = () => {
 			type: 'walletData',
 			payload: { encryptedMnemonic: decryptData.encryptedMnemonic }
 		});
-
 		if (!accounts) {
-		} else if (!state.unlockPassword) {
-			return navigate('/unlockwallet');
-		} else {
 			loadAccounts();
 		}
 	};
@@ -42,11 +38,6 @@ const Header = () => {
 	useEffect(() => {
 		checkAccounts();
 	}, []);
-
-	useEffect(() => {
-		if (state.accounts.length > 0)
-			getBalances();
-	}, [state.accounts])
 
 	return (
 		<HeaderWrapper>
