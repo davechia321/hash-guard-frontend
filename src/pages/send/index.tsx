@@ -13,6 +13,7 @@ export const Send = () => {
     const [receiveAddress, setReceiveAddress] = useState<string>('');
     const [accountName, setAccountName] = useState<string>('');
     const [addressValid, setAddressValid] = useState<boolean>(false);
+    const [confirm, setConfirm] = useState(false);
     useEffect(() => {
         if (receiveAddress.length !== 42) {
             setAddressValid(false);
@@ -30,24 +31,28 @@ export const Send = () => {
         <Layout>
             <SendWrapper flex={1}>
                 <SendContainer flex={1}>
-                    <SendHeader>
-                        <Typography variant='h3'>Send to</Typography>
-                        <CustomCancelBtn onClick={() => navigate(-1)} >Cancel</CustomCancelBtn>
-                    </SendHeader>
-                    {addressValid ?
-                        <ReceiveAddressInfo>
-                            <Stack>
-                                <Typography variant='body2' color='#0376c9'>{accountName}</Typography>
-                                <Typography variant='caption'>{receiveAddress}</Typography>
-                            </Stack>
-                            <Stack onClick={onClearAddress} sx={{ cursor: 'pointer' }} >
-                                <CloseIcon />
-                            </Stack>
-                        </ReceiveAddressInfo> :
-                        <CustomTextField value={receiveAddress} placeholder='Enter public address (0x) or ENS name' onChange={(e) => setReceiveAddress(e.target.value)}></CustomTextField>
+                    {!confirm &&
+                        <>
+                            <SendHeader>
+                                <Typography variant='h3'>Send to</Typography>
+                                <CustomCancelBtn onClick={() => navigate(-1)} >Cancel</CustomCancelBtn>
+                            </SendHeader>
+                            {addressValid ?
+                                <ReceiveAddressInfo>
+                                    <Stack>
+                                        <Typography variant='body2' color='#0376c9'>{accountName}</Typography>
+                                        <Typography variant='caption'>{receiveAddress}</Typography>
+                                    </Stack>
+                                    <Stack onClick={onClearAddress} sx={{ cursor: 'pointer' }} >
+                                        <CloseIcon />
+                                    </Stack>
+                                </ReceiveAddressInfo> :
+                                <CustomTextField value={receiveAddress} placeholder='Enter public address (0x) or ENS name' onChange={(e) => setReceiveAddress(e.target.value)}></CustomTextField>
+                            }
+                        </>
                     }
 
-                    {addressValid ? <ManageTransfer receiveAddress={receiveAddress} /> : <AccountsList setReceiveAddress={setReceiveAddress} setName={setAccountName} />}
+                    {addressValid ? <ManageTransfer receiveAddress={receiveAddress} setConfirm={setConfirm} confirm={confirm} /> : <AccountsList setReceiveAddress={setReceiveAddress} setName={setAccountName} />}
                 </SendContainer>
             </SendWrapper>
         </Layout>

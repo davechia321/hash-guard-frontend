@@ -1,4 +1,4 @@
-import { ethers } from "ethers";
+import { BigNumber, ethers } from "ethers";
 import { useGlobalContext } from "../../provider";
 
 
@@ -74,22 +74,33 @@ export const UseAccount = () => {
         })
     }
 
-    const sendCoin = async (toAddress: string, amount: string) => {
+    const sendCoin = async (toAddress: string, amount: string, gasLimit: string, gasPrice: BigNumber) => {
         const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
         const privateKey = KeyManager.decryptData(state.selectedAccount.encryptedPrivateKey, state.privatePassword);
         const wallet = new ethers.Wallet(privateKey, provider);
-        const amountToSend = ethers.utils.parseEther(amount);
+        const amountToSend = ethers.utils.parseEther(Number(amount) ? amount : '0');
         try {
             const tx = await wallet.sendTransaction({
-                
+                to: toAddress,
+                value: amountToSend,
+                gasPrice,
+                gasLimit
             })
+            await tx.wait();
         } catch (error) {
-            
+            console.log(error);
         }
     }
 
-    const sendToken = () => {
+    const sendToken = async (tokenAddress: string, toAddress: string, amount: string, gasLimit: string, gasPrice: BigNumber) => {
+        const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
+        const privateKey = KeyManager.decryptData(state.selectedAccount.encryptedPrivateKey, state.privatePassword);
+        const wallet = new ethers.Wallet(privateKey, provider);
+        const contract = new ethers.Contract(tokenAddress, ERC20ABI, wallet);
+        const amountToSend = ethers.utils.parseEther(Number(amount) ? amount : '0');
 
+        const tx = await contract.transfer(toAddress, amountToSend, { gasPrice, gasLimit });
+        await tx.wait();
     }
 
     const getGasFees = async (address: string, symbol: string, to: string, amount: string, decimal: number) => {
@@ -102,7 +113,12 @@ export const UseAccount = () => {
                 const signer = new ethers.VoidSigner(address, provider);
                 const gasLimit = await signer.estimateGas({ to, value });
                 const maxFee = gasLimit.mul(ethers.BigNumber.from('50'));
-                return { gasLimit: ethers.utils.formatEther(gasLimit.mul(gasPrice)), maxFee: ethers.utils.formatEther(maxFee.mul(gasPrice)) }
+                return {
+                    gasFee: ethers.utils.formatEther(gasLimit.mul(gasPrice)),
+                    maxFee: ethers.utils.formatEther(maxFee.mul(gasPrice)),
+                    gasLimit: ethers.utils.formatUnits(gasLimit, 0),
+                    gasPrice,
+                }
             } catch (error) {
                 console.log(error);
                 return false;
@@ -113,7 +129,13 @@ export const UseAccount = () => {
                 const gasLimit = await contract.estimateGas.transfer(to, value);
                 const maxFee = gasLimit.mul(ethers.BigNumber.from("50"));
 
-                return { gasLimit: ethers.utils.formatUnits(maxFee.mul(gasPrice), decimal), maxFee: ethers.utils.formatUnits(maxFee.mul(gasPrice), decimal) };
+                return {
+                    gasFee: ethers.utils.formatUnits(gasLimit.mul(gasPrice), decimal),
+                    maxFee: ethers.utils.formatUnits(maxFee.mul(gasPrice), decimal),
+                    gasLimit: ethers.utils.formatUnits(gasLimit, 0),
+                    gasPrice
+
+                };
             } catch (error) {
                 console.log(error);
                 return false;

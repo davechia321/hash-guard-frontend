@@ -9,10 +9,13 @@ interface GlobalContextData {
   walletData: WalletData?,
   accounts: EncryptedAccount[]
   chains: Chain[],
+  histories: Histories,
   currentChainId: number?,
   currentAccountAddress: string?,
   unloackPassword: string,
   privatePassword: string,
   selectedChain: Chain,
-  selectedAccount: EncryptedAccount
+  selectedAccount: EncryptedAccount,
+  gasFee: string,
+  maxFee: string,
 }
