@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { BigNumber } from "ethers";
 import { Stack, styled, TextField, Button } from "@mui/material";
 
@@ -11,6 +12,7 @@ import { Confirm } from "./confirm";
 export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiveAddress: string, confirm: boolean, setConfirm: any }) => {
   const [state, { dispatch }] = useGlobalContext();
   const { getGasFees, sendCoin, sendToken } = UseAccount();
+  const navigate = useNavigate();
 
   const [symbol, setSymbol] = useState<any>(state.selectedChain.currencySymbol);
   const [currencyValue, setCurrencyValue] = useState<any>(0);
@@ -24,15 +26,21 @@ export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiv
   const [openMenu, setOpenMenu] = useState(false);
 
   useEffect(() => {
-    (async () => {
+    const updateGasFees = async () => {
       const gasFees = await getGasFees(address, symbol, receiveAddress, Number(tokenValue) ? tokenValue : '0', decimal);
+      // console.log(gasFees);
       if (gasFees) {
+        // console.log(gasFees.gasFee, gasFees.maxFee, gasFees.gasPrice, gasFees.gasLimit)
         setGasFee(Number(gasFees.gasFee));
         setMaxFee(Number(gasFees.maxFee));
         setGasPrice(gasFees.gasPrice);
         setGasLimit(gasFees.gasLimit);
       }
-    })()
+    }
+    updateGasFees();
+    setTimeout(() => {
+      updateGasFees();
+    }, 10000);
   }, [address, decimal, tokenValue, symbol]);
 
   const handleClose = () => setOpenMenu(false);
@@ -43,8 +51,8 @@ export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiv
     } else {
       sendToken(address, receiveAddress, tokenValue, gasLimit, gasPrice);
     }
+    navigate(-1);
   }
-
 
   const onPrivatePasswordChange = (value: string) => {
     dispatch({

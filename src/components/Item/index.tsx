@@ -18,16 +18,21 @@ export const Item = ({ img, chainImg, networkName, balance, currencySymbol, addr
     return (
         <TokenItem onClick={handleSend}>
             <TokenAvatarContainer symbol="ETH">
-                {img !== "" ?
+                {img !== "" && img ?
                     <Stack className="token_container">
                         <img alt="" src={img} className="token_img" />
                         <img alt="" src={img} className="mm_avatar_token_img" />
                     </Stack> :
                     <Stack className="token_container" justifyContent='center' alignItems='center' >
-                        <Typography variant='h4' >{currencySymbol.slice(0, 1)}</Typography>
+                        <Typography variant='h4' >{networkName.slice(0, 1)}</Typography>
                     </Stack>
                 }
-                <img alt="" src={chainImg} className="chain_img" />
+                {img && img !== '' ?
+                    <img alt="" src={chainImg} className="chain_img" /> :
+                    <Stack className="chain_img" justifyContent='center' alignItems='center' >
+                        <Typography variant='h4' >{networkName.slice(0, 1)}</Typography>
+                    </Stack>
+                }
             </TokenAvatarContainer>
 
             <Stack gap={0.5} direction="column">

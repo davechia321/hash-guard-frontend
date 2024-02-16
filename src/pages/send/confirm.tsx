@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Stack, Typography, Divider, styled } from "@mui/material"
 import Jazzicon from "react-jazzicon/dist/Jazzicon";
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
@@ -20,6 +21,7 @@ interface IConfirm {
 }
 
 export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConfirm, setOpenMenu }: IConfirm) => {
+    const navigate = useNavigate();
     const [state] = useGlobalContext();
     const handleOpen = () => setOpenMenu(true);
     return (
@@ -112,7 +114,7 @@ export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConf
                 <Divider />
 
                 <Stack gap={2} direction="row">
-                    <OutlineButton flex={1} >
+                    <OutlineButton flex={1} onClick={() => navigate(-1)} >
                         <Typography variant="h5">Reject</Typography>
                     </OutlineButton>
                     {state.selectedAccount.balance < maxFee ?

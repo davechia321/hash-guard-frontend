@@ -3,7 +3,7 @@ import { styled } from "@mui/material/styles";
 import { Stack, Typography } from "@mui/material";
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
-import { ChainLists } from "../../config/chainLists";
+import { ChainLists, defaultTestChainLists } from "../../config/chainLists";
 import { UseChains } from "../../state/chains/indext";
 import { useGlobalContext } from "../../provider";
 import { ChainsListModal } from "./chainsListModal";
@@ -21,7 +21,8 @@ export const SelectChain = () => {
         const chains = localStorage.getItem('selectedChain');
         if (!chains) {
             const defaultChain = ChainLists.ethereum;
-            saveChains([defaultChain]);
+            const defaultTestChain = defaultTestChainLists.goerli;
+            saveChains([defaultChain, defaultTestChain]);
             saveDefaultChain(defaultChain);
         } else {
             loadChains();

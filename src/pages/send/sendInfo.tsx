@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { Stack, Typography, styled, Select, MenuItem, Divider, } from "@mui/material";
 import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
 import InfoIcon from '@mui/icons-material/Info';
@@ -23,6 +24,7 @@ interface ISendInfo {
 export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, setSymbol, setCurrencyValue, setAddress, setDecimal, setTokenValue, setConfirm }: ISendInfo) => {
     const [state, { dispatch }] = useGlobalContext();
     const inputRef = useRef<HTMLInputElement | null>(null);
+    const navigate = useNavigate();
 
     const inputFocus = () => {
         if (inputRef.current)
@@ -47,7 +49,10 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                         onClick={() => { setCurrencyValue(state.selectedAccount.balance); setAddress(state.selectedAccount.publicKey); setDecimal(18) }}
                     >
                         <Stack direction='row' alignItems='center'>
-                            <img style={{ borderRadius: '50px' }} width={35} height={35} src={state.selectedChain.img} alt="token"></img>
+                            {state.selectedChain.img ?
+                                <img style={{ borderRadius: '50px' }} width={35} height={35} src={state.selectedChain.img} alt="token"></img> :
+                                <TokenIcon>{state.selectedChain.networkName.slice(0, 1)}</TokenIcon>
+                            }
                             <Stack marginLeft='10px'>
                                 <Typography variant="body2">{state.selectedChain.currencySymbol}</Typography>
                                 <Typography variant="caption">Balance: {state.selectedAccount.balance} {state.selectedChain.currencySymbol}</Typography>
@@ -65,10 +70,9 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                                 <Stack direction='row' alignItems='center'>
                                     {token.img ?
                                         <img style={{ borderRadius: '50px' }} width={35} height={35} src={state.selectedChain.img} alt="token"></img> :
-                                        <Stack sx={{ width: '35px', height: '35px', borderRadius: '50px', background: '#c5c5c5' }} justifyContent='center' alignItems='center' >
-
+                                        <TokenIcon>
                                             <Typography variant='h4' fontWeight={600} >{token.tokenSymbol.slice(0, 1)}</Typography>
-                                        </Stack>
+                                        </TokenIcon>
                                     }
                                     <Stack marginLeft='10px'>
                                         <Typography variant="body2">{token.tokenSymbol}</Typography>
@@ -173,8 +177,8 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                 <Divider />
 
                 <Stack gap={2} direction="row">
-                    <OutlineButton flex={1} >
-                        <Typography variant="h5">Cancel</Typography>
+                    <OutlineButton flex={1} onClick={() => navigate(-1)} >
+                        <Typography variant="h5" >Cancel</Typography>
                     </OutlineButton>
 
                     <ActiveButton flex={1} onClick={() => setConfirm(true)}>
@@ -242,5 +246,15 @@ const MaxBtn = styled(Stack)<{ state?: any }>(({ state }) => ({
     alignItems: 'center',
     width: '50px',
     opacity: `${state ? 1 : 0.5}`,
-    color: '#0376c9'
+    color: '#0376c9',
+    cursor: 'pointer'
 }));
+
+const TokenIcon = styled(Stack)(() => ({
+    width: '35px',
+    height: '35px',
+    borderRadius: '50px',
+    background: '#c5c5c5',
+    justifyContent: 'center',
+    alignItems: 'center'
+}))

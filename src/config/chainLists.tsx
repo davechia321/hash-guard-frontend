@@ -90,3 +90,14 @@ export const ChainLists = {
         img: '../assets/images/chains/zksync.svg'
     },
 }
+
+export const defaultTestChainLists = {
+    goerli: {
+        chainId: 5,
+        rpcUrl: 'https://rpc.ankr.com/eth_goerli',
+        currencySymbol: 'GoerliETH',
+        networkName: 'Goerli',
+        explorerUrl: 'https://goerli.etherscan.io',
+        network: 'testnet',
+    }
+}

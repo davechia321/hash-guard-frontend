@@ -11,6 +11,7 @@ import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import CameraswitchIcon from '@mui/icons-material/Cameraswitch';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
+import { useEffect } from "react";
 
 export const TokenAsset = () => {
     const [state] = useGlobalContext();
@@ -23,6 +24,10 @@ export const TokenAsset = () => {
     const onSendClick = () => {
         navigate('/send');
     }
+
+    // useEffect(() => {
+    //     console.log(state.selectedAccount);
+    // }, [state.selectedAccount])
     return (
         <Layout>
             <CustomNav onClick={onBackBtnClick}>
@@ -32,7 +37,7 @@ export const TokenAsset = () => {
             </CustomNav>
             <DashboardWrpper>
                 <Typography variant="h1">
-                    {state.selectedAccount.balance} {state.selectedChain.currencySymbol}
+                    {state.selectedAccount.balance.toFixed(6)}&nbsp;{state.selectedChain.currencySymbol}
                 </Typography>
                 <Stack gap={2} direction="row" alignItems="center">
                     <ActiveButtonContainer onClick={onSendClick}>

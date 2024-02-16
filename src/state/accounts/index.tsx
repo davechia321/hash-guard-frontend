@@ -30,7 +30,6 @@ export const UseAccounts = () => {
     const loadAccount = () => {
         try {
             let loadAccountData: EncryptedAccount = JSON.parse(localStorage.getItem('selectedAccount') || "{}");
-
             dispatch({
                 type: 'selectedAccount',
                 payload: loadAccountData

@@ -7,15 +7,21 @@ import { KeyManager } from "../../utils/keyManager";
 
 export const UseAccount = () => {
     const [state, { dispatch }] = useGlobalContext();
-    const getSelectedBalance = async () => {
-        if (state.selectedChain.rpcUrl !== '' && state.selectedAccount.publicKey !== '') {
-            const balance = await getBalance(state.selectedAccount.publicKey);
-            if (balance !== state.selectedAccount.balance) {
-                dispatch({
-                    type: 'selectedAccount',
-                    payload: { ...state.selectedAccount, balance }
-                })
+    const getSelectedBalance = async (selectedAccount: EncryptedAccount) => {
+        try {
+            if (state.selectedChain.rpcUrl !== '' && selectedAccount.publicKey !== '') {
+                const balance = await getBalance(selectedAccount.publicKey);
+                if (balance !== selectedAccount.balance) {
+                    selectedAccount = { ...selectedAccount, balance };
+                    localStorage.setItem('selectedAccount', JSON.stringify(selectedAccount));
+                    dispatch({
+                        type: 'selectedAccount',
+                        payload: selectedAccount
+                    })
+                }
             }
+        } catch (error) {
+            console.log('get Selected Balance')
         }
     }
 
@@ -52,25 +58,25 @@ export const UseAccount = () => {
     }
 
     const getBalance = async (address: string) => {
-        try {
-            const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
-            const balanceOf = await provider.getBalance(address);
-            const balance = Number(ethers.utils.formatEther(balanceOf));
-            return balance;
-        } catch (error) {
-            console.log(error);
-        }
+        const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
+        const balanceOf = await provider.getBalance(address);
+        const balance = Number(ethers.utils.formatEther(balanceOf));
+        return balance;
     }
 
     const getTokensBalance = async (account: EncryptedAccount) => {
         let tokensList = account.importedTokens || {};
         Object.keys(tokensList).map(async (network: string) => {
-            const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
-            const contract = new ethers.Contract(tokensList[network].address, ERC20ABI, provider);
-            const balanceBigNum = await contract.balanceOf(account.publicKey);
-            const balance = ethers.utils.formatUnits(balanceBigNum, tokensList[network].tokenDecimal);
-            tokensList[network] = { ...tokensList[network], tokenBalance: Number(balance) };
-            return tokensList[network];
+            try {
+                const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
+                const contract = new ethers.Contract(tokensList[network].address, ERC20ABI, provider);
+                const balanceBigNum = await contract.balanceOf(account.publicKey);
+                const balance = ethers.utils.formatUnits(balanceBigNum, tokensList[network].tokenDecimal);
+                tokensList[network] = { ...tokensList[network], tokenBalance: Number(balance) };
+                return tokensList[network];
+            } catch (error) {
+                console.log(error, "getTokensBalance");
+            }
         })
     }
 
@@ -86,21 +92,27 @@ export const UseAccount = () => {
                 gasPrice,
                 gasLimit
             })
+            console.log(tx);
             await tx.wait();
+            getSelectedBalance(state.selectedAccount);
         } catch (error) {
-            console.log(error);
+            console.log(error, "sendCoin");
         }
     }
 
     const sendToken = async (tokenAddress: string, toAddress: string, amount: string, gasLimit: string, gasPrice: BigNumber) => {
-        const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
-        const privateKey = KeyManager.decryptData(state.selectedAccount.encryptedPrivateKey, state.privatePassword);
-        const wallet = new ethers.Wallet(privateKey, provider);
-        const contract = new ethers.Contract(tokenAddress, ERC20ABI, wallet);
-        const amountToSend = ethers.utils.parseEther(Number(amount) ? amount : '0');
+        try {
+            const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
+            const privateKey = KeyManager.decryptData(state.selectedAccount.encryptedPrivateKey, state.privatePassword);
+            const wallet = new ethers.Wallet(privateKey, provider);
+            const contract = new ethers.Contract(tokenAddress, ERC20ABI, wallet);
+            const amountToSend = ethers.utils.parseEther(Number(amount) ? amount : '0');
 
-        const tx = await contract.transfer(toAddress, amountToSend, { gasPrice, gasLimit });
-        await tx.wait();
+            const tx = await contract.transfer(toAddress, amountToSend, { gasPrice, gasLimit });
+            await tx.wait();
+        } catch (error) {
+            console.log(error, "send Token");
+        }
     }
 
     const getGasFees = async (address: string, symbol: string, to: string, amount: string, decimal: number) => {
@@ -112,6 +124,7 @@ export const UseAccount = () => {
             try {
                 const signer = new ethers.VoidSigner(address, provider);
                 const gasLimit = await signer.estimateGas({ to, value });
+                console.log(ethers.utils.formatEther(gasLimit));
                 const maxFee = gasLimit.mul(ethers.BigNumber.from('50'));
                 return {
                     gasFee: ethers.utils.formatEther(gasLimit.mul(gasPrice)),
@@ -120,7 +133,7 @@ export const UseAccount = () => {
                     gasPrice,
                 }
             } catch (error) {
-                console.log(error);
+                console.log(error, "getGasFee of Coin");
                 return false;
             }
         } else {
@@ -137,7 +150,7 @@ export const UseAccount = () => {
 
                 };
             } catch (error) {
-                console.log(error);
+                console.log(error, "getGasFee of Token");
                 return false;
             }
         }

@@ -12,6 +12,7 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import LiveHelpIcon from '@mui/icons-material/LiveHelp';
 import CachedIcon from '@mui/icons-material/Cached';
 import AddIcon from '@mui/icons-material/Add';
+import DoneAllIcon from '@mui/icons-material/DoneAll';
 
 import { textEllipsis } from "../utils";
 import { useGlobalContext } from "../provider";
@@ -37,6 +38,8 @@ const Dashboard = () => {
 	const [tokenContractAddress, setTokenContractAddress] = useState<string>('');
 	const [tokenSymbol, setTokenSymbol] = useState<string>('');
 	const [tokenDecimal, setTokenDecimal] = useState<number>(0);
+	const [copied, setCopied] = useState(false);
+	const [importedTokens, setImportedTokens] = useState<any>({});
 
 	useEffect(() => {
 		const accounts = localStorage.getItem('accounts');
@@ -46,8 +49,10 @@ const Dashboard = () => {
 	}, [state.walletData, state.privatePassword]);
 
 	useEffect(() => {
-		if (state.selectedAccount && state.selectedChain)
-			getSelectedBalance();
+		if (state.selectedAccount && state.selectedChain) {
+			getSelectedBalance(state.selectedAccount);
+			setImportedTokens(state.selectedAccount.importedTokens);
+		}
 	}, [state.selectedAccount, state.selectedChain])
 
 	useEffect(() => {
@@ -69,7 +74,11 @@ const Dashboard = () => {
 	}
 
 	const onCopyAddress = () => {
-
+		navigator.clipboard.writeText(state.selectedAccount.publicKey);
+		setCopied(true);
+		setTimeout(() => {
+			setCopied(false);
+		}, 2000);
 	}
 
 	const onImportTokenModalOpen = () => setTokenModal(true);
@@ -92,12 +101,14 @@ const Dashboard = () => {
 					<Typography variant="h6">
 						{textEllipsis(state.selectedAccount ? state.selectedAccount.publicKey : '', 7)}
 					</Typography>
-
-					<ContentCopyIcon fontSize="small" />
+					{copied ?
+						<DoneAllIcon fontSize="small" /> :
+						<ContentCopyIcon fontSize="small" />
+					}
 				</AddressContainer>
 
 				<Typography variant="h1">
-					{state.selectedAccount.balance} {state.selectedChain.currencySymbol}
+					{state.selectedAccount.balance.toFixed(4)} {state.selectedChain.currencySymbol}
 				</Typography>
 
 				<Stack gap={2} direction="row" alignItems="center">
@@ -160,19 +171,18 @@ const Dashboard = () => {
 									currencySymbol={state.selectedChain.currencySymbol}
 									balance={state.selectedAccount.balance}
 								/>
-								{Object.keys(state.selectedAccount.importedTokens).map((network: string, key: number) => {
-									return (
-										<Item
-											img=""
-											chainImg={state.selectedChain.img}
-											balance={state.selectedAccount.importedTokens[network].tokenBalance}
-											currencySymbol={state.selectedAccount.importedTokens[network].tokenSymbol}
-											networkName={state.selectedAccount.importedTokens[network].tokenSymbol}
-											key={key}
-											address={state.selectedAccount.importedTokens[network].address}
-										/>
-									)
-								})}
+								{Object.keys(importedTokens).map((network: string, key: number) => (
+									network === state.selectedChain.networkName &&
+									< Item
+										img=""
+										chainImg={state.selectedChain.img}
+										balance={importedTokens[network].tokenBalance}
+										currencySymbol={importedTokens[network].tokenSymbol}
+										networkName={importedTokens[network].tokenSymbol}
+										key={key}
+										address={importedTokens[network].address}
+									/>
+								))}
 							</Stack>
 
 							<ActiveItemContainer onClick={onImportTokenModalOpen}>

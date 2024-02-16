@@ -5,8 +5,8 @@ import { Stack, Switch, Typography } from "@mui/material";
 
 import { CustomModal } from "../modal/customModal";
 import { CustomPrimaryButton } from "../button/customButton";
-import { arbitrumImg, ethereumImg, polygonImg } from "../../assets/image";
 import { UseChains } from "../../state/chains/indext";
+
 
 interface IChainsListModal {
     open: boolean
@@ -15,22 +15,6 @@ interface IChainsListModal {
     activeChain: number
     setActiveChain: any
 }
-
-const testChainsList = [
-    {
-        chainId: 6,
-        symbol: ethereumImg,
-        name: "Ethereum Testnet",
-    }, {
-        chainId: 7,
-        symbol: polygonImg,
-        name: "Polygon Testnet",
-    }, {
-        chainId: 8,
-        symbol: arbitrumImg,
-        name: "Goerli",
-    }
-]
 
 export const ChainsListModal = ({ open, close, chains, activeChain, setActiveChain }: IChainsListModal) => {
     const [showTest, setShowTest] = useState<boolean>(false);
@@ -54,6 +38,7 @@ export const ChainsListModal = ({ open, close, chains, activeChain, setActiveCha
             <ChainsContainer>
                 <Stack gap={0.1} direction="column">
                     {chains?.map((chain: Chain, key: number) => (
+                        chain.network === "mainnet" &&
                         <ChainItem key={key}
                             onClick={() => { onSelectChain(chain) }}
                             active={activeChain === chain.chainId ? "active" : ""}
@@ -85,22 +70,26 @@ export const ChainsListModal = ({ open, close, chains, activeChain, setActiveCha
 
                 {showTest && (
                     <Stack gap={0.1} direction="column">
-                        {testChainsList.map((chain, key: number) => (
+                        {chains.map((chain, key: number) => (
+                            chain.network === 'testnet' &&
                             <ChainItem key={key}
-                                onClick={() => { setActiveChain(chain.chainId) }}
+                                onClick={() => { onSelectChain(chain) }}
                                 active={activeChain === chain.chainId ? "active" : ""}
                             >
-                                {chain.symbol && (
-                                    <img alt="" src={chain.symbol} />
-                                )}
+                                {chain.img ?
+                                    <img alt="" src={chain.img} /> :
+                                    <ChainIcon >
+                                        {chain.networkName.slice(0, 1)}
+                                    </ChainIcon>
+                                }
 
-                                {!chain.symbol && (
+                                {!chain.currencySymbol && (
                                     <Stack className="chain-symbol">
-                                        <Typography variant="h4">{chain.name?.slice(0, 1)}</Typography>
+                                        <Typography variant="h4">{chain.networkName?.slice(0, 1)}</Typography>
                                     </Stack>
                                 )}
 
-                                <Typography variant="h4">{chain.name}</Typography>
+                                <Typography variant="h4">{chain.networkName}</Typography>
                             </ChainItem>
                         ))}
                     </Stack>
@@ -161,4 +150,13 @@ const ChainItem = styled(Stack)<{ active: string }>(({ theme, active }) => ({
         alignItems: "center",
         justifyContent: "center",
     }
+}));
+
+const ChainIcon = styled(Stack)(() => ({
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '35px',
+    height: '35px',
+    background: '#D3D3D3',
+    borderRadius: '50px'
 }))
