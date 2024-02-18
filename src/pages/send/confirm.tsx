@@ -117,8 +117,8 @@ export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConf
                     <OutlineButton flex={1} onClick={() => navigate(-1)} >
                         <Typography variant="h5">Reject</Typography>
                     </OutlineButton>
-                    {state.selectedAccount.balance < maxFee ?
-                        <ActiveButton flex={1} sx={{ backgroundColor: `${state.selectedAccount.balance < maxFee && '#0376c980'}` }} >
+                    {state.selectedAccount.balance[state.selectedChain.networkName] < maxFee ?
+                        <ActiveButton flex={1} sx={{ backgroundColor: `${state.selectedAccount.balance[state.selectedChain.networkName] < maxFee && '#0376c980'}` }} >
                             <Typography variant="h5" >Confirm</Typography>
                         </ActiveButton> :
                         <ActiveButton flex={1} onClick={handleOpen}>

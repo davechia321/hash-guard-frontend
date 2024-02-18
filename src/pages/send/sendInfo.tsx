@@ -46,7 +46,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                 <CustomSelect defaultValue={state.selectedChain.currencySymbol} onChange={(e) => setSymbol(e.target.value)}>
                     <MenuItem
                         value={state.selectedChain.currencySymbol}
-                        onClick={() => { setCurrencyValue(state.selectedAccount.balance); setAddress(state.selectedAccount.publicKey); setDecimal(18) }}
+                        onClick={() => { setCurrencyValue(state.selectedAccount.balance[state.selectedChain.networkName]); setAddress(state.selectedAccount.publicKey); setDecimal(18) }}
                     >
                         <Stack direction='row' alignItems='center'>
                             {state.selectedChain.img ?
@@ -55,7 +55,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                             }
                             <Stack marginLeft='10px'>
                                 <Typography variant="body2">{state.selectedChain.currencySymbol}</Typography>
-                                <Typography variant="caption">Balance: {state.selectedAccount.balance} {state.selectedChain.currencySymbol}</Typography>
+                                <Typography variant="caption">Balance: {state.selectedAccount.balance[state.selectedChain.networkName]} {state.selectedChain.currencySymbol}</Typography>
                             </Stack>
                         </Stack>
                     </MenuItem>

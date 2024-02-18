@@ -16,7 +16,9 @@ interface EncryptedAccount {
     isImported: boolean,
     publicKey: string,
     encryptedPrivateKey: string,
-    balance: number,
+    balance: {
+        [key: string]: number
+    },
     importedTokens: {
         [key: string]: Token
     }

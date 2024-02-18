@@ -40,6 +40,7 @@ const Dashboard = () => {
 	const [tokenDecimal, setTokenDecimal] = useState<number>(0);
 	const [copied, setCopied] = useState(false);
 	const [importedTokens, setImportedTokens] = useState<any>({});
+	const [balance, setBalance] = useState(0);
 
 	useEffect(() => {
 		const accounts = localStorage.getItem('accounts');
@@ -47,6 +48,15 @@ const Dashboard = () => {
 			addInternalAccount('Account1');
 		}
 	}, [state.walletData, state.privatePassword]);
+
+	useEffect(() => {
+		const value = state.selectedAccount.balance[state.selectedChain.networkName];
+		if (value !== undefined && value !== null) {
+			setBalance(value);
+		} else {
+			setBalance(0);
+		}
+	}, [state.selectedAccount.balance[state.selectedChain.networkName], state.selectedChain]);
 
 	useEffect(() => {
 		if (state.selectedAccount && state.selectedChain) {
@@ -108,7 +118,7 @@ const Dashboard = () => {
 				</AddressContainer>
 
 				<Typography variant="h1">
-					{state.selectedAccount.balance.toFixed(4)} {state.selectedChain.currencySymbol}
+					{balance.toFixed(4)} {state.selectedChain.currencySymbol}
 				</Typography>
 
 				<Stack gap={2} direction="row" alignItems="center">
@@ -169,7 +179,7 @@ const Dashboard = () => {
 									chainImg={state.selectedChain.img}
 									networkName={state.selectedChain.networkName}
 									currencySymbol={state.selectedChain.currencySymbol}
-									balance={state.selectedAccount.balance}
+									balance={balance}
 								/>
 								{Object.keys(importedTokens).map((network: string, key: number) => (
 									network === state.selectedChain.networkName &&

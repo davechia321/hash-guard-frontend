@@ -74,7 +74,7 @@ export const UseAccounts = () => {
             isImported: false,
             publicKey: ethers.utils.computeAddress(privateKy),
             encryptedPrivateKey: encryptedPrivateKey,
-            balance: 0,
+            balance: {},
             importedTokens: {}
         }
         saveAccounts([...state.accounts, newAccount]);
@@ -97,7 +97,7 @@ export const UseAccounts = () => {
     const updateAccounts = async (accounts: EncryptedAccount[]) => {
         return Promise.all(accounts.map(async (account: EncryptedAccount) => {
             const balance = await getBalance(account.publicKey);
-            if (balance !== state.selectedAccount.balance) {
+            if (balance !== state.selectedAccount.balance[state.selectedChain.networkName]) {
                 return { ...account, balance };
             }
             return account;

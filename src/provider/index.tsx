@@ -27,7 +27,7 @@ const INIT_STATE: GlobalContextData = {
     encryptedPrivateKey: '',
     isImported: false,
     publicKey: '',
-    balance: 0,
+    balance: {},
     importedTokens: {}
   },
   gasFee: '',

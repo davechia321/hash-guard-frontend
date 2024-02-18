@@ -11,8 +11,8 @@ export const UseAccount = () => {
         try {
             if (state.selectedChain.rpcUrl !== '' && selectedAccount.publicKey !== '') {
                 const balance = await getBalance(selectedAccount.publicKey);
-                if (balance !== selectedAccount.balance) {
-                    selectedAccount = { ...selectedAccount, balance };
+                if (balance !== selectedAccount.balance[state.selectedChain.networkName]) {
+                    selectedAccount.balance[state.selectedChain.networkName] = balance;
                     localStorage.setItem('selectedAccount', JSON.stringify(selectedAccount));
                     dispatch({
                         type: 'selectedAccount',
@@ -21,7 +21,7 @@ export const UseAccount = () => {
                 }
             }
         } catch (error) {
-            console.log('get Selected Balance')
+            console.log('get Selected Balance');
         }
     }
 
