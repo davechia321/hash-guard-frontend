@@ -91,6 +91,8 @@ export const SelectAccount = () => {
                             /> :
                             <ImportAccount
                                 setPrevModal={setPrevModal}
+                                setModalType={setModalType}
+                                close={handleClose}
                             />
                 }
             </CustomModal>

@@ -11,15 +11,15 @@ interface Token {
     tokenBalance: number
 }
 
+interface TokenListForChain {
+    chainId: number,
+    tokenList: Token[]
+}
+
 interface EncryptedAccount {
     name: string,
-    isImported: boolean,
     publicKey: string,
     encryptedPrivateKey: string,
-    balance: {
-        [key: string]: number
-    },
-    importedTokens: {
-        [key: string]: Token
-    }
+    isImported: boolean,
+    importedTokens: TokenListForChain[]
 }

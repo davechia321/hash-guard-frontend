@@ -4,9 +4,51 @@ import { useGlobalContext } from "../../provider";
 
 import ERC20ABI from "../../blockchain/erc20abi.json";
 import { KeyManager } from "../../utils/keyManager";
+import { useMemo } from "react";
+import { UseAccounts } from "../accounts";
 
 export const UseAccount = () => {
     const [state, { dispatch }] = useGlobalContext();
+    const { loadAccount } = UseAccounts();
+
+    const selectedAccount: EncryptedAccount = useMemo(() => {
+        const selectedAccount = state.accounts.find((account: EncryptedAccount) => account.publicKey === state.selectedAddress)
+        return selectedAccount;
+    }, [state.accounts, state.selectedAddress]);
+
+    const selectedChain: Chain = useMemo(() => {
+        const selectedChain = state.chains.find((chain: Chain) => chain.chainId === state.selectedChainId);
+        return selectedChain;
+    }, [state.chains, state.selectedChainId]);
+
+    const accountAndChainValidation = () => {
+        try {
+            if (!selectedAccount) throw new Error("selectedAccount is invalid!");
+            if (!selectedChain) throw new Error("selectedChain is invalid!");
+            return true;
+        } catch (error) {
+            loadAccount();
+            // todo
+            // error modal
+            return false
+        }
+    }
+
+    // public function
+    const getTokenList = (): Token[] => {
+        if (!accountAndChainValidation()) return [];
+        const tokenList = selectedAccount.importedTokens.find((tokenListForChain: TokenListForChain) => tokenListForChain.chainId === selectedChain.chainId);
+        if (!tokenList) return []
+        return tokenList.tokenList;
+    }
+
+    const updateBalances = () => {
+        // todo
+        // update token balances for selected chain and selectedaddress to accounts state
+    }
+
+
+
     const getSelectedBalance = async (selectedAccount: EncryptedAccount) => {
         try {
             if (state.selectedChain.rpcUrl !== '' && selectedAccount.publicKey !== '') {
@@ -37,7 +79,7 @@ export const UseAccount = () => {
 
     const addTokenList = (newTokenData: Token) => {
         const account: EncryptedAccount = state.selectedAccount;
-        account.importedTokens = { ...account.importedTokens, [state.selectedChain.networkName]: newTokenData };
+        account.importedTokens[state.selectedChain.networkName] = { ...account.importedTokens[state.selectedChain.networkName], [newTokenData.tokenSymbol]: newTokenData };
         let accounts: EncryptedAccount[] = state.accounts;
         const upgradedAccounts = accounts.map((acc: EncryptedAccount) => {
             if (acc.name === account.name) {
@@ -50,6 +92,12 @@ export const UseAccount = () => {
             return KeyManager.encryptData(JSON.stringify(account), state.unlockPassword);
         })
         localStorage.setItem('accounts', JSON.stringify(lockedAccountsData));
+        // const localDatas = JSON.parse(localStorage.getItem('accounts') || '[]');
+        // const decryptedData: EncryptedAccount[] = localDatas?.map((data: string) => {
+        //     return JSON.parse(KeyManager.decryptData(data, state.unlockPassword));
+        // })
+        // console.log(decryptedData);
+
         localStorage.setItem('selectedAccount', JSON.stringify(account));
         dispatch({
             type: 'selectedAccount',
@@ -65,14 +113,15 @@ export const UseAccount = () => {
     }
 
     const getTokensBalance = async (account: EncryptedAccount) => {
-        let tokensList = account.importedTokens || {};
+        let tokensList = account.importedTokens[state.selectedChain.networkName] || {};
         Object.keys(tokensList).map(async (network: string) => {
             try {
                 const provider = new ethers.providers.JsonRpcProvider(state.selectedChain.rpcUrl);
                 const contract = new ethers.Contract(tokensList[network].address, ERC20ABI, provider);
                 const balanceBigNum = await contract.balanceOf(account.publicKey);
                 const balance = ethers.utils.formatUnits(balanceBigNum, tokensList[network].tokenDecimal);
-                tokensList[network] = { ...tokensList[network], tokenBalance: Number(balance) };
+                tokensList[network].tokenBalance = Number(balance);
+                //  = { ...tokensList[network], tokenBalance: Number(balance) };
                 return tokensList[network];
             } catch (error) {
                 console.log(error, "getTokensBalance");

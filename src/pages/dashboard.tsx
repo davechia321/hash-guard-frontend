@@ -59,6 +59,7 @@ const Dashboard = () => {
 	}, [state.selectedAccount.balance[state.selectedChain.networkName], state.selectedChain]);
 
 	useEffect(() => {
+		console.log(state.selectedAccount);
 		if (state.selectedAccount && state.selectedChain) {
 			getSelectedBalance(state.selectedAccount);
 			setImportedTokens(state.selectedAccount.importedTokens);
@@ -181,18 +182,22 @@ const Dashboard = () => {
 									currencySymbol={state.selectedChain.currencySymbol}
 									balance={balance}
 								/>
-								{Object.keys(importedTokens).map((network: string, key: number) => (
-									network === state.selectedChain.networkName &&
-									< Item
-										img=""
-										chainImg={state.selectedChain.img}
-										balance={importedTokens[network].tokenBalance}
-										currencySymbol={importedTokens[network].tokenSymbol}
-										networkName={importedTokens[network].tokenSymbol}
-										key={key}
-										address={importedTokens[network].address}
-									/>
-								))}
+								{Object.keys(importedTokens[state.selectedChain.networkName] || {}).map((network: string, key: number) => {
+									const token = importedTokens[state.selectedChain.networkName][network];
+									console.log(token, "token");
+									return (
+										< Item
+											img=""
+											chainImg={state.selectedChain.img}
+											balance={token.tokenBalance}
+											currencySymbol={token.tokenSymbol}
+											networkName={token.tokenSymbol}
+											key={key}
+											address={token.address}
+										/>
+									)
+								}
+								)}
 							</Stack>
 
 							<ActiveItemContainer onClick={onImportTokenModalOpen}>

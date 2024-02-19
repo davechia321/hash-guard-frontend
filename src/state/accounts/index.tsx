@@ -26,6 +26,17 @@ export const UseAccounts = () => {
             return error;
         }
     }
+    
+    const saveAccounts = (accountsData: EncryptedAccount[]) => {
+        let lockedAccountsData: string[] = accountsData.map(account => {
+            return KeyManager.encryptData(JSON.stringify(account), state.unlockPassword);
+        })
+        localStorage.setItem("accounts", JSON.stringify(lockedAccountsData));
+        dispatch({
+            type: "accounts",
+            payload: accountsData
+        })
+    }
 
     const loadAccount = () => {
         try {
@@ -44,16 +55,6 @@ export const UseAccounts = () => {
         loadAccount();
     }
 
-    const saveAccounts = (accountsData: EncryptedAccount[]) => {
-        let lockedAccountsData: string[] = accountsData.map(account => {
-            return KeyManager.encryptData(JSON.stringify(account), state.unlockPassword);
-        })
-        localStorage.setItem("accounts", JSON.stringify(lockedAccountsData));
-        dispatch({
-            type: "accounts",
-            payload: accountsData
-        })
-    }
 
     const clearAccounts = () => {
         localStorage.removeItem("accounts");
@@ -66,17 +67,18 @@ export const UseAccounts = () => {
         return internalAccountsData.length;
     }, [state.accounts]);
 
-    const addAccount = (name: string, privateKy: string) => {
+    const addAccount = (name: string, privateKy: string, isImported?: boolean) => {
         const encryptedPrivateKey = KeyManager.encryptData(privateKy, state.privatePassword);
-
+        const wallet = new ethers.Wallet(privateKy);
         const newAccount: EncryptedAccount = {
             name: name,
-            isImported: false,
-            publicKey: ethers.utils.computeAddress(privateKy),
+            isImported: isImported || false,
+            publicKey: wallet.address,
             encryptedPrivateKey: encryptedPrivateKey,
             balance: {},
             importedTokens: {}
         }
+        selectAccount(newAccount);
         saveAccounts([...state.accounts, newAccount]);
     }
 
@@ -89,9 +91,10 @@ export const UseAccounts = () => {
     }
 
     const addAccountFromPrivateKey = (name: string, privateKey: string) => {
+        const privateKeyRegex = /^[0-9a-fA-F]{64}$/;
         if (state.privatePassword === "" || !state.privatePassword) throw new Error("private keys are not unlocked");
-        if (!ethers.utils.isHexString(privateKey, 32)) throw new Error("Private key is invalid");
-        addAccount(name, privateKey);
+        if (!privateKeyRegex.test(privateKey)) throw new Error("Private key is invalid");
+        addAccount(name, privateKey, true);
     }
 
     const updateAccounts = async (accounts: EncryptedAccount[]) => {

@@ -46,8 +46,7 @@ export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAco
                             </Stack>
 
                             <Stack flex={1} gap={0.5} direction="column" justifyContent="space-between" textAlign="right">
-                                <Typography variant="h5">{state.selectedAccount?.balance} {state.selectedChain.currencySymbol}</Typography>
-                                {/* <Typography variant="h5">{account.balanceUSD}</Typography> */}
+                                <Typography variant="h5">{account.balance[state.selectedChain.networkName] || 0} {state.selectedChain.currencySymbol}</Typography>
                             </Stack>
                         </Stack>
                         <AccountMoreDetails />

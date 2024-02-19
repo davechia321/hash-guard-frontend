@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { NotificationContainer } from 'react-notifications';
 import 'react-notifications/lib/notifications.css';
 
-import { Dashboard } from './pages/index';
+import { Dashboard } from './pages/dashboard';
 import { useGlobalContext } from './provider';
 import { Loading } from './components/Loading';
 import { Welcome } from './pages/welcome';

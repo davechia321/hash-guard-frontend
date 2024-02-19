@@ -37,7 +37,7 @@ export const TokenAsset = () => {
             </CustomNav>
             <DashboardWrpper>
                 <Typography variant="h1">
-                    {state.selectedAccount.balance[state.selectedChain.networkName].toFixed(6)}&nbsp;{state.selectedChain.currencySymbol}
+                    {state.selectedAccount.balance[state.selectedChain.networkName]?.toFixed(6) || 0}&nbsp;{state.selectedChain.currencySymbol}
                 </Typography>
                 <Stack gap={2} direction="row" alignItems="center">
                     <ActiveButtonContainer onClick={onSendClick}>
