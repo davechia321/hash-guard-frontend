@@ -9,6 +9,7 @@ import { getSeed, textEllipsis } from "../../../utils";
 import { CustomPrimaryButton } from "../../button/customButton";
 import { AccountMoreDetails } from './accountMorDetails';
 import { useGlobalContext } from "../../../provider";
+import { UseAccount } from "../../../state/account";
 import { UseAccounts } from "../../../state/accounts";
 
 interface IAcocuntsProps {
@@ -20,21 +21,22 @@ interface IAcocuntsProps {
 
 export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAcocuntsProps) => {
     const [state] = useGlobalContext();
+    const { selectedChain } = UseAccount();
     const { selectAccount } = UseAccounts();
 
     useEffect(() => {
         setPrevModal('');
     }, [setPrevModal]);
 
-    const onSelectAccount = (account: EncryptedAccount) => {
-        selectAccount(account);
+    const onSelectAccount = (address: string) => {
+        selectAccount(address);
     }
     return (
         <AccountsContainer>
             <Stack gap={0.1} direction="column">
                 {state.accounts?.map((account: EncryptedAccount, key: number) => (
                     <AccountItem key={key}
-                        onClick={() => onSelectAccount(account)}
+                        onClick={() => onSelectAccount(account.publicKey)}
                         active={activeAddr === account.publicKey ? "active" : ""}
                     >
                         <Stack direction='row' width='95%' onClick={() => close()} >
@@ -46,7 +48,10 @@ export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAco
                             </Stack>
 
                             <Stack flex={1} gap={0.5} direction="column" justifyContent="space-between" textAlign="right">
-                                <Typography variant="h5">{account.balance[state.selectedChain.networkName] || 0} {state.selectedChain.currencySymbol}</Typography>
+                                {
+
+                                }
+                                <Typography variant="h5">{0} {selectedChain.currencySymbol}</Typography>
                             </Stack>
                         </Stack>
                         <AccountMoreDetails />

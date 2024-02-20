@@ -5,11 +5,13 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
 import { ChainLists, defaultTestChainLists } from "../../config/chainLists";
 import { UseChains } from "../../state/chains/indext";
+import { UseAccount } from "../../state/account";
 import { useGlobalContext } from "../../provider";
 import { ChainsListModal } from "./chainsListModal";
 
 export const SelectChain = () => {
     const [state] = useGlobalContext();
+    const { selectedAccount, selectedChain } = UseAccount();
     const { loadChains, saveChains, loadSelectedChain, saveDefaultChain } = UseChains();
     const [activeChain, setActiveChain] = useState<number>(1);
     const [openMenu, setOpenMenu] = useState<boolean>(false);
@@ -31,18 +33,18 @@ export const SelectChain = () => {
     }, [])
 
     useEffect(() => {
-        if (state.selectedChain.chainId)
-            setActiveChain(state.selectedChain.chainId)
-    }, [state.selectedChain])
+        if (selectedChain?.chainId)
+            setActiveChain(selectedChain?.chainId)
+    }, [selectedChain])
 
     return (
         <SelectChainWrapper>
             <SelectChainContainer onClick={handleOpen}>
-                {state.selectedChain.img ?
-                    <img style={{ borderRadius: '50%', width: '20px', height: '20px' }} alt={state.selectedChain.currencySymbol} src={state.selectedChain.img}></img> :
-                    <ChainIcon>{state.selectedChain.networkName.slice(0, 1)}</ChainIcon>
+                {selectedChain?.img ?
+                    <img style={{ borderRadius: '50%', width: '20px', height: '20px' }} alt={selectedChain?.currencySymbol} src={selectedChain?.img}></img> :
+                    <ChainIcon>{selectedChain?.networkName.slice(0, 1)}</ChainIcon>
                 }
-                <Typography variant="h5">{state.selectedChain.networkName}</Typography>
+                <Typography variant="h5">{selectedChain?.networkName}</Typography>
                 <KeyboardArrowDownIcon fontSize="small" />
             </SelectChainContainer>
 

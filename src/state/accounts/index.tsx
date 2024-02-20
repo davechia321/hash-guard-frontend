@@ -1,12 +1,9 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useGlobalContext } from "../../provider"
 import { ethers } from "ethers";
 import { KeyManager } from "../../utils/keyManager";
-import { UseAccount } from "../account";
-import constructWithOptions from "styled-components/dist/constructors/constructWithOptions";
 
 export const UseAccounts = () => {
-    const { getBalance } = UseAccount();
     const [state, { dispatch }] = useGlobalContext();
 
     const loadAccounts = () => {
@@ -20,13 +17,15 @@ export const UseAccounts = () => {
                 payload: accountsData
             })
             if (!state.selectedAccount) {
-                selectAccount(accountsData[0]);
+                selectAccount(accountsData[0].publicKey);
             }
+            return true;
         } catch (error) {
-            return error;
+            console.log("Load Accounts Error:", error);
+            return false;
         }
     }
-    
+
     const saveAccounts = (accountsData: EncryptedAccount[]) => {
         let lockedAccountsData: string[] = accountsData.map(account => {
             return KeyManager.encryptData(JSON.stringify(account), state.unlockPassword);
@@ -40,18 +39,18 @@ export const UseAccounts = () => {
 
     const loadAccount = () => {
         try {
-            let loadAccountData: EncryptedAccount = JSON.parse(localStorage.getItem('selectedAccount') || "{}");
+            let loadAddress: string = localStorage.getItem('selectedAddress') || '';
             dispatch({
-                type: 'selectedAccount',
-                payload: loadAccountData
+                type: 'selectedAddress',
+                payload: loadAddress
             })
         } catch (error) {
             return error;
         }
     }
 
-    const selectAccount = (accountData: EncryptedAccount) => {
-        localStorage.setItem('selectedAccount', JSON.stringify(accountData));
+    const selectAccount = (address: string) => {
+        localStorage.setItem('selectedAddress', address);
         loadAccount();
     }
 
@@ -75,10 +74,9 @@ export const UseAccounts = () => {
             isImported: isImported || false,
             publicKey: wallet.address,
             encryptedPrivateKey: encryptedPrivateKey,
-            balance: {},
-            importedTokens: {}
+            importedTokens: []
         }
-        selectAccount(newAccount);
+        selectAccount(wallet.address);
         saveAccounts([...state.accounts, newAccount]);
     }
 
@@ -97,26 +95,6 @@ export const UseAccounts = () => {
         addAccount(name, privateKey, true);
     }
 
-    const updateAccounts = async (accounts: EncryptedAccount[]) => {
-        return Promise.all(accounts.map(async (account: EncryptedAccount) => {
-            const balance = await getBalance(account.publicKey);
-            if (balance !== state.selectedAccount.balance[state.selectedChain.networkName]) {
-                return { ...account, balance };
-            }
-            return account;
-        }))
-    }
-
-    const getBalances = async () => {
-        let accounts = state.accounts;
-        const updatedAccounts = await updateAccounts(accounts);
-
-        dispatch({
-            type: 'accounts',
-            payload: updatedAccounts
-        })
-    }
-
     const removeAccount = (accountName: string) => {
         let encryptedAccount = state.accounts.find((account: EncryptedAccount) => account.name === accountName);
         if (!encryptedAccount) throw new Error("Account not found");
@@ -125,5 +103,5 @@ export const UseAccounts = () => {
         saveAccounts(newAccounts);
     }
 
-    return { loadAccounts, loadAccount, selectAccount, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, getBalances, removeAccount }
+    return { loadAccounts, loadAccount, selectAccount, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, removeAccount }
 }

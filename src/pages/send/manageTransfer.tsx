@@ -11,13 +11,13 @@ import { Confirm } from "./confirm";
 
 export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiveAddress: string, confirm: boolean, setConfirm: any }) => {
   const [state, { dispatch }] = useGlobalContext();
-  const { getGasFees, sendCoin, sendToken } = UseAccount();
+  const { getGasFees, selectedAccount, selectedChain, send } = UseAccount();
   const navigate = useNavigate();
 
-  const [symbol, setSymbol] = useState<any>(state.selectedChain.currencySymbol);
+  const [symbol, setSymbol] = useState<any>(selectedChain.currencySymbol);
   const [currencyValue, setCurrencyValue] = useState<any>(0);
   const [tokenValue, setTokenValue] = useState<string>('');
-  const [address, setAddress] = useState<string>(state.selectedAccount.publicKey);
+  const [address, setAddress] = useState<string>(selectedAccount.publicKey);
   const [decimal, setDecimal] = useState<number>(18);
   const [gasFee, setGasFee] = useState(0);
   const [maxFee, setMaxFee] = useState(0);
@@ -46,12 +46,13 @@ export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiv
   const handleClose = () => setOpenMenu(false);
 
   const tokenSend = async () => {
-    if (symbol === state.selectedChain.currencySymbol) {
-      sendCoin(receiveAddress, tokenValue, gasLimit, gasPrice);
-    } else {
-      sendToken(address, receiveAddress, tokenValue, gasLimit, gasPrice);
-    }
-    navigate(-1);
+    // send();
+    // if (symbol === selectedChain.currencySymbol) {
+    //   sendCoin(receiveAddress, tokenValue, gasLimit, gasPrice);
+    // } else {
+    //   sendToken(address, receiveAddress, tokenValue, gasLimit, gasPrice);
+    // }
+    // navigate(-1);
   }
 
   const onPrivatePasswordChange = (value: string) => {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Divider, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { Box, Stack, Tab, Tabs, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
 /* Icons */
@@ -14,78 +14,54 @@ import CachedIcon from '@mui/icons-material/Cached';
 import AddIcon from '@mui/icons-material/Add';
 import DoneAllIcon from '@mui/icons-material/DoneAll';
 
-import { textEllipsis } from "../utils";
-import { useGlobalContext } from "../provider";
-import { Layout } from "../components/layout";
-import { GlobalSpacing } from "../components/layout/common";
-import { CustomTabPanel } from "../components/tap/customTap";
-import { ethereumImg, usdtImg } from "../assets/image";
-import { UseAccounts } from "../state/accounts";
-import { UseAccount } from "../state/account";
-import { Item } from "../components/Item";
-import { CustomModal } from "../components/modal/customModal";
-import { CustomTextFieldLabel } from "../components/input/customTextField";
-import { ActiveButton } from "../components/button/customButton";
+import { textEllipsis } from "../../utils";
+import { useGlobalContext } from "../../provider";
+import { Layout } from "../../components/layout";
+import { GlobalSpacing } from "../../components/layout/common";
+import { CustomTabPanel } from "../../components/tap/customTap";
+import { UseAccounts } from "../../state/accounts";
+import { UseAccount } from "../../state/account";
+import { Item } from "../../components/Item";
+import { ImportTokenModal } from "./importToken";
 
 const Dashboard = () => {
-	const [state] = useGlobalContext();
 	const navigate = useNavigate();
+	const [state] = useGlobalContext();
+	const { selectedAccount, selectedChain, getTokenList } = UseAccount();
 	const { addInternalAccount } = UseAccounts();
-	const { getSelectedBalance, getTokensBalance, getTokenMetadata, addTokenList } = UseAccount();
+
 	const [tabValue, setTabValue] = React.useState(1);
 	const [tokenModal, setTokenModal] = useState<boolean>(false);
 
-	const [tokenContractAddress, setTokenContractAddress] = useState<string>('');
-	const [tokenSymbol, setTokenSymbol] = useState<string>('');
-	const [tokenDecimal, setTokenDecimal] = useState<number>(0);
 	const [copied, setCopied] = useState(false);
-	const [importedTokens, setImportedTokens] = useState<any>({});
+	const [importedTokens, setImportedTokens] = useState<Token[]>([]);
 	const [balance, setBalance] = useState(0);
 
 	useEffect(() => {
 		const accounts = localStorage.getItem('accounts');
 		if (state.walletData && state.privatePassword !== '' && !accounts) {
+			console.log("================================================================================================================================================================================================")
 			addInternalAccount('Account1');
 		}
 	}, [state.walletData, state.privatePassword]);
 
 	useEffect(() => {
-		const value = state.selectedAccount.balance[state.selectedChain.networkName];
+		const tokenList = getTokenList();
+		setImportedTokens(tokenList);
+		const value = tokenList.find((token: Token) => token.tokenSymbol === selectedChain.currencySymbol);
 		if (value !== undefined && value !== null) {
-			setBalance(value);
+			setBalance(value.tokenBalance);
 		} else {
 			setBalance(0);
 		}
-	}, [state.selectedAccount.balance[state.selectedChain.networkName], state.selectedChain]);
-
-	useEffect(() => {
-		console.log(state.selectedAccount);
-		if (state.selectedAccount && state.selectedChain) {
-			getSelectedBalance(state.selectedAccount);
-			setImportedTokens(state.selectedAccount.importedTokens);
-		}
-	}, [state.selectedAccount, state.selectedChain])
-
-	useEffect(() => {
-		(async () => {
-			if (tokenContractAddress.length !== 42) return;
-			if (!/^(0x)?[0-9a-f]{40}$/i.test(tokenContractAddress)) return;
-			const tokenMetadata = await getTokenMetadata(tokenContractAddress);
-			setTokenSymbol(tokenMetadata.symbol);
-			setTokenDecimal(tokenMetadata.decimal);
-		})()
-	}, [tokenContractAddress])
-
-	useEffect(() => {
-		getTokensBalance(state.selectedAccount);
-	}, [state.selectedAccount])
+	}, [selectedAccount, selectedChain]);
 
 	const onChangeTab = (e: any, newValue: number) => {
 		setTabValue(newValue)
 	}
 
 	const onCopyAddress = () => {
-		navigator.clipboard.writeText(state.selectedAccount.publicKey);
+		navigator.clipboard.writeText(selectedAccount.publicKey);
 		setCopied(true);
 		setTimeout(() => {
 			setCopied(false);
@@ -94,11 +70,6 @@ const Dashboard = () => {
 
 	const onImportTokenModalOpen = () => setTokenModal(true);
 	const onImportTokenModalClose = () => setTokenModal(false);
-
-	const handleImportToken = () => {
-		addTokenList({ address: tokenContractAddress, tokenBalance: 0, tokenDecimal, tokenSymbol });
-		onImportTokenModalClose();
-	}
 
 
 	const onSendClick = () => {
@@ -110,7 +81,7 @@ const Dashboard = () => {
 			<DashboardWrpper>
 				<AddressContainer onClick={onCopyAddress}>
 					<Typography variant="h6">
-						{textEllipsis(state.selectedAccount ? state.selectedAccount.publicKey : '', 7)}
+						{textEllipsis(selectedAccount ? selectedAccount.publicKey : '', 7)}
 					</Typography>
 					{copied ?
 						<DoneAllIcon fontSize="small" /> :
@@ -119,7 +90,7 @@ const Dashboard = () => {
 				</AddressContainer>
 
 				<Typography variant="h1">
-					{balance.toFixed(4)} {state.selectedChain.currencySymbol}
+					{balance.toFixed(4)} {selectedChain?.currencySymbol || ''}
 				</Typography>
 
 				<Stack gap={2} direction="row" alignItems="center">
@@ -176,19 +147,19 @@ const Dashboard = () => {
 						<TabContainer>
 							<Stack gap={0.5} direction="column">
 								<Item
-									img={state.selectedChain.img}
-									chainImg={state.selectedChain.img}
-									networkName={state.selectedChain.networkName}
-									currencySymbol={state.selectedChain.currencySymbol}
+									img={selectedChain?.img || ''}
+									chainImg={selectedChain?.img || ''}
+									networkName={selectedChain?.networkName || ''}
+									currencySymbol={selectedChain?.currencySymbol || ''}
 									balance={balance}
 								/>
-								{Object.keys(importedTokens[state.selectedChain.networkName] || {}).map((network: string, key: number) => {
-									const token = importedTokens[state.selectedChain.networkName][network];
+								{/* {Object.keys(importedTokens[selectedChain.networkName] || {}).map((network: string, key: number) => {
+									const token = importedTokens[selectedChain.networkName][network];
 									console.log(token, "token");
 									return (
 										< Item
 											img=""
-											chainImg={state.selectedChain.img}
+											chainImg={selectedChain.img || ''}
 											balance={token.tokenBalance}
 											currencySymbol={token.tokenSymbol}
 											networkName={token.tokenSymbol}
@@ -197,7 +168,7 @@ const Dashboard = () => {
 										/>
 									)
 								}
-								)}
+								)} */}
 							</Stack>
 
 							<ActiveItemContainer onClick={onImportTokenModalOpen}>
@@ -231,31 +202,10 @@ const Dashboard = () => {
 					</CustomTabPanel>
 				</Box>
 			</DashboardWrpper>
-
-			<CustomModal title="Import Token"
-				open={tokenModal}
-				onClose={onImportTokenModalClose}
-				searchState={false}
-				searchLabel=""
-				modalType="moreDetails"
-			>
-				<Stack direction="column">
-					<Divider />
-
-					<Stack gap={2} direction="column" padding={2}>
-
-						<Stack gap={2} direction="column">
-							<CustomTextFieldLabel label="Token contract address" onChange={setTokenContractAddress} />
-							<CustomTextFieldLabel value={tokenSymbol} label="Token symbol" onChange={setTokenSymbol} />
-							<CustomTextFieldLabel value={tokenDecimal} label="Token Decimal" type="number" onChange={setTokenDecimal} />
-						</Stack>
-
-						<ActiveButton onClick={handleImportToken}>
-							<Typography variant="h5">Import</Typography>
-						</ActiveButton>
-					</Stack>
-				</Stack>
-			</CustomModal>
+			<ImportTokenModal
+				tokenModal={tokenModal}
+				onImportTokenModalClose={onImportTokenModalClose}
+			/>
 		</Layout>
 	)
 }

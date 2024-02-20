@@ -14,8 +14,7 @@ const TestCompement = () => {
             isImported: false,
             publicKey: "test",
             encryptedPrivateKey: "test private key",
-            balance: {},
-            importedTokens: {}
+            importedTokens: []
         }]
         saveAccounts(testAccounts)
     }

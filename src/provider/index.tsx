@@ -12,26 +12,10 @@ const INIT_STATE: GlobalContextData = {
   currentAccountAddress: null,
   unloackPassword: "",
   privatePassword: "",
+  selectedAddress: "",
   histories: {},
-  selectedChain: {
-    networkName: '',
-    chainId: 0,
-    currencySymbol: '',
-    rpcUrl: '',
-    explorerUrl: '',
-    network: '',
-    img: ''
-  },
-  selectedAccount: {
-    name: '',
-    encryptedPrivateKey: '',
-    isImported: false,
-    publicKey: '',
-    balance: {},
-    importedTokens: {}
-  },
-  gasFee: '',
-  maxFee: ''
+  gasFee: "",
+  maxFee: ""
 }
 
 // create context

@@ -13,6 +13,7 @@ import { ImportAccount } from "./modals/importAccount";
 import { AddNewAccount } from "./modals/addNewAccount";
 import { useGlobalContext } from "../../provider";
 import { UseAccounts } from "../../state/accounts";
+import { UseAccount } from "../../state/account";
 
 interface ModalTitle {
     [key: string]: string;
@@ -27,7 +28,7 @@ const modalTitle: ModalTitle = {
 
 export const SelectAccount = () => {
     const [state] = useGlobalContext();
-    const { loadAccount, selectAccount, getBalances } = UseAccounts();
+    const { loadAccount, selectAccount } = UseAccounts();
     const [openMenu, setOpenMenu] = useState<boolean>(false);
     const [activeAddr, setActiveAddr] = useState<string>('');
     const [modalType, setModalType] = useState<string>('moreDetails');
@@ -37,7 +38,7 @@ export const SelectAccount = () => {
         const selectedAccount = localStorage.getItem('selectedAccount');
         if (!selectedAccount) {
             if (state.accounts.length > 0) {
-                selectAccount(state.accounts[0]);
+                selectAccount(state.accounts[0].publicKey);
             }
         } else {
             loadAccount();
@@ -48,11 +49,6 @@ export const SelectAccount = () => {
         if (state.selectedAccount)
             setActiveAddr(state.selectedAccount.publicKey);
     }, [state.selectedAccount])
-
-    useEffect(() => {
-        if (openMenu)
-            getBalances();
-    }, [openMenu])
 
     const handleOpen = () => setOpenMenu(true);
     const handleClose = () => { setOpenMenu(false); setModalType('moreDetails') };

@@ -11,11 +11,10 @@ interface GlobalContextData {
   chains: Chain[],
   histories: Histories,
   currentChainId: number?,
+  selectedAddress: string,
   currentAccountAddress: string?,
   unloackPassword: string,
   privatePassword: string,
-  selectedChain: Chain,
-  selectedAccount: EncryptedAccount,
   gasFee: string,
   maxFee: string,
 }
