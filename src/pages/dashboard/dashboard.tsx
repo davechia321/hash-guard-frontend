@@ -40,7 +40,6 @@ const Dashboard = () => {
 	useEffect(() => {
 		const accounts = localStorage.getItem('accounts');
 		if (state.walletData && state.privatePassword !== '' && !accounts) {
-			console.log("================================================================================================================================================================================================")
 			addInternalAccount('Account1');
 		}
 	}, [state.walletData, state.privatePassword]);

@@ -8,7 +8,7 @@ export const UseAccounts = () => {
 
     const loadAccounts = () => {
         try {
-            let lockedAccountsData: string[] = JSON.parse(localStorage.getItem("accounts") || "[]")
+            let lockedAccountsData: string[] = JSON.parse(localStorage.getItem("accounts") || "[]");
             let accountsData: EncryptedAccount[] = lockedAccountsData.map(encryptedAccount => {
                 return JSON.parse(KeyManager.decryptData(encryptedAccount, state.unlockPassword))
             })
@@ -16,7 +16,7 @@ export const UseAccounts = () => {
                 type: "accounts",
                 payload: accountsData
             })
-            if (!state.selectedAccount) {
+            if (!state.selectedAccount && accountsData.length > 0) {
                 selectAccount(accountsData[0].publicKey);
             }
             return true;
@@ -28,8 +28,13 @@ export const UseAccounts = () => {
 
     const saveAccounts = (accountsData: EncryptedAccount[]) => {
         let lockedAccountsData: string[] = accountsData.map(account => {
+            console.log(state.unloackPassword);
             return KeyManager.encryptData(JSON.stringify(account), state.unlockPassword);
         })
+        let decrypedAccounts = lockedAccountsData.map(account => {
+            return KeyManager.decryptData(account, state.unloackPassword);
+        })
+        console.log(decrypedAccounts);
         localStorage.setItem("accounts", JSON.stringify(lockedAccountsData));
         dispatch({
             type: "accounts",
@@ -76,6 +81,7 @@ export const UseAccounts = () => {
             encryptedPrivateKey: encryptedPrivateKey,
             importedTokens: []
         }
+        console.log(wallet.address, newAccount, "Add Account");
         selectAccount(wallet.address);
         saveAccounts([...state.accounts, newAccount]);
     }
@@ -85,6 +91,7 @@ export const UseAccounts = () => {
         const encryptedMnemonic = state.walletData.encryptedMnemonic;
         const mnemonic = KeyManager.unlockMnemonic(encryptedMnemonic, state.privatePassword);
         const privateKeys = KeyManager.getPrivateKeys(mnemonic, newAccountId + 1);
+        console.log("Here", name, privateKeys[newAccountId]);
         addAccount(name, privateKeys[newAccountId]);
     }
 
