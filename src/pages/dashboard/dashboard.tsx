@@ -27,7 +27,7 @@ import { ImportTokenModal } from "./importToken";
 const Dashboard = () => {
 	const navigate = useNavigate();
 	const [state] = useGlobalContext();
-	const { selectedAccount, selectedChain, getTokenList } = UseAccount();
+	const { selectedAccount, selectedChain, getTokenList, updateBalances } = UseAccount();
 	const { addInternalAccount } = UseAccounts();
 
 	const [tabValue, setTabValue] = React.useState(1);
@@ -52,6 +52,13 @@ const Dashboard = () => {
 			setBalance(value.tokenBalance);
 		} else {
 			setBalance(0);
+		}
+		if (selectedAccount && selectedChain) {
+			setInterval(() => {
+				console.log("Hello")
+				updateBalances();
+			}, 10000)
+			updateBalances();
 		}
 	}, [selectedAccount, selectedChain]);
 

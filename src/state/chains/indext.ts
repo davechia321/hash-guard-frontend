@@ -58,25 +58,25 @@ const UseChains = () => {
     }
 
     const loadSelectedChain = () => {
-        const chainData: Chain = JSON.parse(localStorage.getItem('selectedChain') || "{}");
+        const chainData: string = JSON.parse(localStorage.getItem('selectedChainId') || "");
         dispatch({
-            type: 'selectedChain',
+            type: 'selectedChainId',
             payload: chainData
         })
     }
 
-    const selectChain = (chain: Chain) => {
-        localStorage.setItem('selectedChain', JSON.stringify(chain));
+    const selectChain = (chainId: string) => {
+        localStorage.setItem('selectedChainId', chainId);
         loadSelectedChain();
     }
 
-    const saveDefaultChain = (newChainData: Chain) => {
-        localStorage.setItem('selectedChain', JSON.stringify(newChainData));
+    const saveDefaultChain = (defaultChainId: string) => {
+        localStorage.setItem('selectedChainId', defaultChainId);
         loadSelectedChain();
     }
 
     return {
-        loadChains, saveChains, addChain, loadSelectedChain, saveDefaultChain, checkRpc,selectChain
+        loadChains, saveChains, addChain, loadSelectedChain, saveDefaultChain, checkRpc, selectChain
     }
 }
 

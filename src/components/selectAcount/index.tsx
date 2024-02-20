@@ -28,6 +28,7 @@ const modalTitle: ModalTitle = {
 
 export const SelectAccount = () => {
     const [state] = useGlobalContext();
+    const { selectedAccount } = UseAccount();
     const { loadAccount, selectAccount } = UseAccounts();
     const [openMenu, setOpenMenu] = useState<boolean>(false);
     const [activeAddr, setActiveAddr] = useState<string>('');
@@ -56,8 +57,8 @@ export const SelectAccount = () => {
     return (
         <SelectAccountWrapper>
             <SelectAccountContainer onClick={handleOpen}>
-                <Jazzicon diameter={25} seed={getSeed(state.selectedAccount ? state.selectedAccount.publicKey : '')} />
-                <Typography variant="h4">{state.selectedAccount?.name}</Typography>
+                <Jazzicon diameter={25} seed={getSeed(selectedAccount ? selectedAccount.publicKey : '')} />
+                <Typography variant="h4">{selectedAccount?.name}</Typography>
                 <KeyboardArrowDownIcon fontSize="small" />
             </SelectAccountContainer>
 

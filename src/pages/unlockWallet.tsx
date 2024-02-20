@@ -19,7 +19,7 @@ const UnlockWallet = () => {
 
 	const onUnlock = () => {
 		const loadStates = loadAccounts();
-		if (!loadStates)
+		if (loadStates)
 			navigate("/")
 		else
 			setWrongPassword(true);
@@ -32,7 +32,6 @@ const UnlockWallet = () => {
 			navigate('/welcome');
 		}
 		if (unlockPassword !== '') {
-			console.log("Hello,", unlockPassword);
 			dispatch({
 				type: 'unlockPassword',
 				payload: unlockPassword

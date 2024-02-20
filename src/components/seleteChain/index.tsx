@@ -20,12 +20,12 @@ export const SelectChain = () => {
     const handleClose = () => setOpenMenu(false);
 
     useEffect(() => {
-        const chains = localStorage.getItem('selectedChain');
+        const chains = localStorage.getItem('selectedChainId');
         if (!chains) {
             const defaultChain = ChainLists.ethereum;
             const defaultTestChain = defaultTestChainLists.goerli;
             saveChains([defaultChain, defaultTestChain]);
-            saveDefaultChain(defaultChain);
+            saveDefaultChain(defaultChain.chainId.toString());
         } else {
             loadChains();
             loadSelectedChain();

@@ -10,9 +10,10 @@ const INIT_STATE: GlobalContextData = {
   chains: [],
   currentChainId: null,
   currentAccountAddress: null,
-  unloackPassword: "",
+  unlockPassword: "",
   privatePassword: "",
   selectedAddress: "",
+  selectedChainId: "",
   histories: {},
   gasFee: "",
   maxFee: ""

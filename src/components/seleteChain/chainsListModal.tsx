@@ -26,7 +26,7 @@ export const ChainsListModal = ({ open, close, chains, activeChain, setActiveCha
     }
 
     const onSelectChain = (chain: Chain) => {
-        selectChain(chain);
+        selectChain(chain.chainId.toString());
         close();
     }
     return (
