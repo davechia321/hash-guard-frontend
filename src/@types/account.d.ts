@@ -5,6 +5,7 @@ interface Account {
 }
 
 interface Token {
+    img?: string,
     address: string,
     tokenSymbol: string,
     tokenDecimal: number,

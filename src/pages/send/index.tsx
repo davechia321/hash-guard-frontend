@@ -1,5 +1,5 @@
 import { styled, Stack, Typography, Button, TextField } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import { useEffect, useState } from 'react';
 import { Layout } from '../../components/layout';
@@ -9,7 +9,8 @@ import { AccountsList } from './accountsList';
 import CloseIcon from '@mui/icons-material/Close';
 
 export const Send = () => {
-    const navigate = useNavigate()
+    const navigate = useNavigate();
+    const { id } = useParams();
     const [receiveAddress, setReceiveAddress] = useState<string>('');
     const [accountName, setAccountName] = useState<string>('');
     const [addressValid, setAddressValid] = useState<boolean>(false);

@@ -42,6 +42,7 @@ export const UseToken = () => {
     }
 
     const sendCoin = async (toAddress: string, amount: string, provider: ethers.providers.JsonRpcProvider, privateKey: string) => {
+        console.log("send coin");
         const wallet = new ethers.Wallet(privateKey, provider);
         const amountToSend = ethers.utils.parseEther(Number(amount) ? amount : '0');
         try {
@@ -49,6 +50,7 @@ export const UseToken = () => {
                 to: toAddress,
                 value: amountToSend
             })
+            console.log(tx);
             await tx.wait();
         } catch (error) {
             console.log("send Coin Error:", error);
@@ -56,11 +58,13 @@ export const UseToken = () => {
     }
 
     const sendToken = async (tokenAddress: string, toAddress: string, amount: string, provider: ethers.providers.JsonRpcProvider, privateKey: string) => {
+        console.log("send Token");
         try {
             const wallet = new ethers.Wallet(privateKey, provider);
             const contract = new ethers.Contract(tokenAddress, ERC20ABI, wallet);
             const amountToSend = ethers.utils.parseEther(Number(amount) ? amount : '0');
             const tx = await contract.transfer(toAddress, amountToSend);
+            console.log(tx);
             await tx.wait();
             // return true;
         } catch (error) {

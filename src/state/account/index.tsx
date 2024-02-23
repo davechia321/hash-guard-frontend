@@ -4,17 +4,19 @@ import { useGlobalContext } from "../../provider";
 
 import ERC20ABI from "../../blockchain/erc20abi.json";
 import { KeyManager } from "../../utils/keyManager";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { UseAccounts } from "../accounts";
 import { UseToken } from "../token";
 
 export const UseAccount = () => {
     const [state, { dispatch }] = useGlobalContext();
-    const { loadAccount } = UseAccounts();
+    const { loadAccount, saveAccounts } = UseAccounts();
+    const [accounts, setAccounts] = useState(state.accounts)
     const { getCoinBalance, getTokenBalance, sendCoin, sendToken, getTokenMetadata } = UseToken();
 
     const selectedAccount: EncryptedAccount = useMemo(() => {
         const selectedAccount = state.accounts.find((account: EncryptedAccount) => account.publicKey === state.selectedAddress)
+        setAccounts(state.accounts)
         return selectedAccount;
     }, [state.accounts, state.selectedAddress]);
 
@@ -22,6 +24,13 @@ export const UseAccount = () => {
         const selectedChain = state.chains.find((chain: Chain) => chain.chainId === state.selectedChainId);
         return selectedChain;
     }, [state.chains, state.selectedChainId]);
+
+    const getTokenList = (): Token[] => {
+        if (!accountAndChainValidation()) return [];
+        const tokenList = selectedAccount.importedTokens.find((tokenListForChain: TokenListForChain) => tokenListForChain.chainId === selectedChain.chainId);
+        if (!tokenList) return []
+        return tokenList.tokenList;
+    }
 
     const accountAndChainValidation = () => {
         try {
@@ -42,25 +51,18 @@ export const UseAccount = () => {
             if (tokenListForChain.chainId === selectedChain.chainId) return updatedTokenList
             else return tokenListForChain;
         });
-
-        let updatedAccounts = state.accounts;
+        let updatedAccounts = accounts;
         updatedAccounts.map((account: EncryptedAccount) => {
             if (account.publicKey === state.selectedAddress) return updatedAccount
             else return account;
-        })
-        localStorage.setItem('accounts', updatedAccounts);
-        dispatch({
-            type: 'accounts',
-            payload: updatedAccounts
-        })
+        });
+        saveAccounts(updatedAccounts);
     }
 
-    // public function
-    const getTokenList = (): Token[] => {
-        if (!accountAndChainValidation()) return [];
-        const tokenList = selectedAccount.importedTokens.find((tokenListForChain: TokenListForChain) => tokenListForChain.chainId === selectedChain.chainId);
-        if (!tokenList) return []
-        return tokenList.tokenList;
+    const getChainBalance = () => {
+        const tokenList = getTokenList();
+        const value = tokenList.find((token: Token) => token.tokenSymbol === selectedChain.currencySymbol);
+        return value?.tokenBalance;
     }
 
     const getTokenDatas = async (tokenAddress: string) => {
@@ -114,13 +116,10 @@ export const UseAccount = () => {
             try {
                 const signer = new ethers.VoidSigner(address, provider);
                 const gasLimit = await signer.estimateGas({ to, value });
-                console.log(ethers.utils.formatEther(gasLimit));
                 const maxFee = gasLimit.mul(ethers.BigNumber.from('50'));
                 return {
                     gasFee: ethers.utils.formatEther(gasLimit.mul(gasPrice)),
                     maxFee: ethers.utils.formatEther(maxFee.mul(gasPrice)),
-                    gasLimit: ethers.utils.formatUnits(gasLimit, 0),
-                    gasPrice,
                 }
             } catch (error) {
                 console.log(error, "getGasFee of Coin");
@@ -134,9 +133,7 @@ export const UseAccount = () => {
 
                 return {
                     gasFee: ethers.utils.formatUnits(gasLimit.mul(gasPrice), decimal),
-                    maxFee: ethers.utils.formatUnits(maxFee.mul(gasPrice), decimal),
-                    gasLimit: ethers.utils.formatUnits(gasLimit, 0),
-                    gasPrice
+                    maxFee: ethers.utils.formatUnits(maxFee.mul(gasPrice), decimal)
 
                 };
             } catch (error) {
@@ -147,5 +144,5 @@ export const UseAccount = () => {
 
     }
 
-    return { getTokenList, addTokenToList, removeTokenFromList, updateBalances, getGasFees, send, getTokenDatas, selectedChain, selectedAccount }
+    return { getTokenList, addTokenToList, removeTokenFromList, updateBalances, getGasFees, send, getTokenDatas, selectedChain, selectedAccount, getChainBalance }
 }

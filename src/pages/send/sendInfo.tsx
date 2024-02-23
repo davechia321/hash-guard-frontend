@@ -1,11 +1,12 @@
-import { useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Stack, Typography, styled, Select, MenuItem, Divider, } from "@mui/material";
 import Tooltip, { tooltipClasses } from "@mui/material/Tooltip";
 import InfoIcon from '@mui/icons-material/Info';
 
 import { ActiveButton, OutlineButton } from "../../components/button/customButton";
 import { useGlobalContext } from "../../provider";
+import { UseAccount } from "../../state/account";
 
 interface ISendInfo {
     symbol: any
@@ -22,7 +23,11 @@ interface ISendInfo {
 }
 
 export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, setSymbol, setCurrencyValue, setAddress, setDecimal, setTokenValue, setConfirm }: ISendInfo) => {
-    const [state, { dispatch }] = useGlobalContext();
+    const { id } = useParams();
+    const { selectedAccount, selectedChain, getTokenList, getChainBalance } = UseAccount();
+    const [tokenList, setTokenList] = useState<Token[]>([]);
+    const [chainBalance, setChainBalance] = useState<number>(0);
+    const [gasState, setGasState] = useState(false);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const navigate = useNavigate();
 
@@ -36,59 +41,66 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
         if (decimalPart !== undefined) {
             newValue += '.' + decimalPart;
         }
-        setTokenValue(Number(newValue) ? newValue : '0');
+        setTokenValue(newValue);
     }
+
+    const onMaxBtn = () => {
+        if (id === selectedChain.currencySymbol) {
+            const value = currencyValue - maxFee;
+            setTokenValue(String(value));
+        }
+        else setTokenValue(currencyValue);
+    }
+
+    useEffect(() => {
+        const lists = getTokenList();
+        setTokenList(lists);
+        const balance = getChainBalance();
+        setChainBalance(balance || 0);
+        const token = lists.find((item) => item.tokenSymbol === id);
+        setCurrencyValue(token?.tokenBalance);
+    }, [selectedAccount, selectedChain]);
+
+    useEffect(() => {
+        if (id === selectedChain.currencySymbol) {
+            setGasState(chainBalance - Number(tokenValue) - maxFee >= 0);
+        } else {
+            setGasState(chainBalance - maxFee >= 0);
+        }
+    }, [tokenValue, chainBalance])
 
     return (
         <>
             <Stack direction='row' alignItems='center' justifyContent='space-between'>
                 <Typography>Assets:</Typography>
-                <CustomSelect defaultValue={state.selectedChain.currencySymbol} onChange={(e) => setSymbol(e.target.value)}>
-                    <MenuItem
-                        value={state.selectedChain.currencySymbol}
-                        onClick={() => { setCurrencyValue(state.selectedAccount.balance[state.selectedChain.networkName]); setAddress(state.selectedAccount.publicKey); setDecimal(18) }}
-                    >
-                        <Stack direction='row' alignItems='center'>
-                            {state.selectedChain.img ?
-                                <img style={{ borderRadius: '50px' }} width={35} height={35} src={state.selectedChain.img} alt="token"></img> :
-                                <TokenIcon>{state.selectedChain.networkName.slice(0, 1)}</TokenIcon>
-                            }
-                            <Stack marginLeft='10px'>
-                                <Typography variant="body2">{state.selectedChain.currencySymbol}</Typography>
-                                <Typography variant="caption">Balance: {state.selectedAccount.balance[state.selectedChain.networkName]} {state.selectedChain.currencySymbol}</Typography>
-                            </Stack>
-                        </Stack>
-                    </MenuItem>
-                    {Object.keys(state.selectedAccount.importedTokens).map((network: string, key: number) => {
-                        const token = state.selectedAccount.importedTokens[network];
-                        return (
-                            <MenuItem
-                                key={key}
-                                value={token.tokenSymbol}
-                                onClick={() => { setCurrencyValue(token.tokenBalance); setAddress(token.address); setDecimal(token.tokenDecimal) }}
-                            >
-                                <Stack direction='row' alignItems='center'>
-                                    {token.img ?
-                                        <img style={{ borderRadius: '50px' }} width={35} height={35} src={state.selectedChain.img} alt="token"></img> :
-                                        <TokenIcon>
-                                            <Typography variant='h4' fontWeight={600} >{token.tokenSymbol.slice(0, 1)}</Typography>
-                                        </TokenIcon>
-                                    }
-                                    <Stack marginLeft='10px'>
-                                        <Typography variant="body2">{token.tokenSymbol}</Typography>
-                                        <Typography variant="caption">Balance: {token.tokenBalance} {token.tokenSymbol}</Typography>
-                                    </Stack>
+                <CustomSelect defaultValue={id} onChange={(e) => setSymbol(e.target.value)}>
+                    {tokenList.map((token: Token, key: number) => (
+                        <MenuItem
+                            key={key}
+                            value={token.tokenSymbol}
+                            onClick={() => { setCurrencyValue(token.tokenBalance); setAddress(token.address); setDecimal(token.tokenDecimal) }}
+                        >
+                            <Stack direction='row' alignItems='center'>
+                                {token.img ?
+                                    <img style={{ borderRadius: '50px' }} width={35} height={35} src={selectedChain.img} alt="token"></img> :
+                                    <TokenIcon>
+                                        <Typography variant='h4' fontWeight={600} >{token.tokenSymbol.slice(0, 1)}</Typography>
+                                    </TokenIcon>
+                                }
+                                <Stack marginLeft='10px'>
+                                    <Typography variant="body2">{token.tokenSymbol}</Typography>
+                                    <Typography variant="caption">Balance: {token.tokenBalance.toFixed(8)} {token.tokenSymbol}</Typography>
                                 </Stack>
-                            </MenuItem>
-                        )
-                    })}
+                            </Stack>
+                        </MenuItem>
+                    ))}
                 </CustomSelect>
             </Stack>
 
             <Stack direction='row' justifyContent='space-between' alignItems='center' marginTop='20px'>
                 <Stack alignItems='center'>
                     <Typography>Amount:</Typography>
-                    <MaxBtn state >
+                    <MaxBtn state={currencyValue > maxFee} onClick={onMaxBtn} >
                         <Typography color='#0376c9' variant="caption">Max</Typography>
                     </MaxBtn>
                 </Stack>
@@ -107,7 +119,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                             <Typography>{symbol}</Typography>
                         </Stack>
                     </CustomOutlinedInput>
-                    {Number(tokenValue) > currencyValue &&
+                    {!gasState &&
                         <Stack>
                             <Typography color='#d73847' variant="caption">Insufficient funds for gas</Typography>
                         </Stack>
@@ -149,7 +161,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                     </Typography>
 
                     <Typography variant="h5" fontWeight={600} textAlign="end" maxWidth={200}>
-                        {Number(tokenValue) ? tokenValue : '0'}&nbsp;{symbol} + {gasFee.toFixed(8)} {state.selectedChain.currencySymbol}
+                        {Number(tokenValue) ? Number(tokenValue).toFixed(8) : '0'}&nbsp;{symbol} + {gasFee.toFixed(8)} {selectedChain.currencySymbol}
                     </Typography>
                 </Stack>
 
@@ -164,7 +176,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                         </Typography>
 
                         <Typography variant="h6" component="span">
-                            {Number(tokenValue) ? tokenValue : '0'}&nbsp;{symbol} + {gasFee.toFixed(8)} {state.selectedChain.currencySymbol}
+                            {Number(tokenValue) ? tokenValue : '0'}&nbsp;{symbol} + {gasFee.toFixed(8)} {selectedChain.currencySymbol}
                         </Typography>
                     </Stack>
                 </Stack>
@@ -181,7 +193,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                         <Typography variant="h5" >Cancel</Typography>
                     </OutlineButton>
 
-                    <ActiveButton flex={1} onClick={() => setConfirm(true)}>
+                    <ActiveButton disabled={!gasState} flex={1} onClick={() => setConfirm(true)}>
                         <Typography variant="h5" >Next</Typography>
                     </ActiveButton>
                 </Stack>

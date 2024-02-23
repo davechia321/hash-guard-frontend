@@ -21,12 +21,24 @@ interface IAcocuntsProps {
 
 export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAcocuntsProps) => {
     const [state] = useGlobalContext();
-    const { selectedChain } = UseAccount();
+    const { selectedChain, getTokenList } = UseAccount();
+    const [balances, setBalances] = useState<number[]>([]);
     const { selectAccount } = UseAccounts();
 
     useEffect(() => {
         setPrevModal('');
     }, [setPrevModal]);
+
+    useEffect(() => {
+        let accountBalanaces: number[] = [];
+        state.accounts.map((account: EncryptedAccount) => {
+            const tokenList = account.importedTokens.find((tokenListForChain: TokenListForChain) => tokenListForChain.chainId === selectedChain.chainId);
+            const token = tokenList?.tokenList.find((token: Token) => token.tokenSymbol === selectedChain.currencySymbol);
+            if (token)
+                accountBalanaces.push(token.tokenBalance);
+        })
+        setBalances(accountBalanaces);
+    }, [state.accounts])
 
     const onSelectAccount = (address: string) => {
         selectAccount(address);
@@ -48,10 +60,7 @@ export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAco
                             </Stack>
 
                             <Stack flex={1} gap={0.5} direction="column" justifyContent="space-between" textAlign="right">
-                                {
-
-                                }
-                                <Typography variant="h5">{0} {selectedChain.currencySymbol}</Typography>
+                                <Typography variant="h5">{balances[key]?.toFixed(8)} {selectedChain.currencySymbol}</Typography>
                             </Stack>
                         </Stack>
                         <AccountMoreDetails />

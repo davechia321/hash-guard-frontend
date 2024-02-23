@@ -47,9 +47,9 @@ export const SelectAccount = () => {
     }, [state.accounts])
 
     useEffect(() => {
-        if (state.selectedAccount)
-            setActiveAddr(state.selectedAccount.publicKey);
-    }, [state.selectedAccount])
+        if (selectedAccount)
+            setActiveAddr(selectedAccount.publicKey);
+    }, [selectedAccount])
 
     const handleOpen = () => setOpenMenu(true);
     const handleClose = () => { setOpenMenu(false); setModalType('moreDetails') };

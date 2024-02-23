@@ -17,24 +17,18 @@ export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiv
   const [symbol, setSymbol] = useState<any>(selectedChain.currencySymbol);
   const [currencyValue, setCurrencyValue] = useState<any>(0);
   const [tokenValue, setTokenValue] = useState<string>('');
-  const [address, setAddress] = useState<string>(selectedAccount.publicKey);
+  const [address, setAddress] = useState<string>('');
   const [decimal, setDecimal] = useState<number>(18);
   const [gasFee, setGasFee] = useState(0);
   const [maxFee, setMaxFee] = useState(0);
-  const [gasLimit, setGasLimit] = useState('');
-  const [gasPrice, setGasPrice] = useState<BigNumber>(BigNumber.from('0'));
   const [openMenu, setOpenMenu] = useState(false);
 
   useEffect(() => {
     const updateGasFees = async () => {
       const gasFees = await getGasFees(address, symbol, receiveAddress, Number(tokenValue) ? tokenValue : '0', decimal);
-      // console.log(gasFees);
       if (gasFees) {
-        // console.log(gasFees.gasFee, gasFees.maxFee, gasFees.gasPrice, gasFees.gasLimit)
         setGasFee(Number(gasFees.gasFee));
         setMaxFee(Number(gasFees.maxFee));
-        setGasPrice(gasFees.gasPrice);
-        setGasLimit(gasFees.gasLimit);
       }
     }
     updateGasFees();
@@ -46,13 +40,8 @@ export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiv
   const handleClose = () => setOpenMenu(false);
 
   const tokenSend = async () => {
-    // send();
-    // if (symbol === selectedChain.currencySymbol) {
-    //   sendCoin(receiveAddress, tokenValue, gasLimit, gasPrice);
-    // } else {
-    //   sendToken(address, receiveAddress, tokenValue, gasLimit, gasPrice);
-    // }
-    // navigate(-1);
+    send(address, tokenValue, receiveAddress, symbol);
+    navigate(-1);
   }
 
   const onPrivatePasswordChange = (value: string) => {

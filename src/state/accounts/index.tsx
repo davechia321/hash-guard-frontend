@@ -12,7 +12,6 @@ export const UseAccounts = () => {
             let accountsData: EncryptedAccount[] = lockedAccountsData.map(encryptedAccount => {
                 return JSON.parse(KeyManager.decryptData(encryptedAccount, state.unlockPassword))
             })
-            console.log(accountsData);
             dispatch({
                 type: "accounts",
                 payload: accountsData
@@ -30,9 +29,6 @@ export const UseAccounts = () => {
     const saveAccounts = (accountsData: EncryptedAccount[]) => {
         let lockedAccountsData: string[] = accountsData.map(account => {
             return KeyManager.encryptData(JSON.stringify(account), state.unlockPassword);
-        })
-        let decrypedAccounts = lockedAccountsData.map(account => {
-            return KeyManager.decryptData(account, state.unlockPassword);
         })
         localStorage.setItem("accounts", JSON.stringify(lockedAccountsData));
         dispatch({
@@ -58,7 +54,6 @@ export const UseAccounts = () => {
         loadAccount();
     }
 
-
     const clearAccounts = () => {
         localStorage.removeItem("accounts");
     }
@@ -80,8 +75,9 @@ export const UseAccounts = () => {
             encryptedPrivateKey: encryptedPrivateKey,
             importedTokens: []
         }
+        const updatedAccount = addDefaultToken(state.chains, [...state.accounts, newAccount]);
+        saveAccounts(updatedAccount);
         selectAccount(wallet.address);
-        saveAccounts([...state.accounts, newAccount]);
     }
 
     const addInternalAccount = (name: string) => {
@@ -107,5 +103,33 @@ export const UseAccounts = () => {
         saveAccounts(newAccounts);
     }
 
-    return { loadAccounts, loadAccount, selectAccount, saveAccounts, clearAccounts, newAccountId, addInternalAccount, addAccountFromPrivateKey, removeAccount }
+    const addDefaultToken = (chains: Chain[], accounts: EncryptedAccount[]) => {
+        const updatedAccounts: EncryptedAccount[] = accounts.map((account: EncryptedAccount) => {
+            chains.forEach((chain: Chain) => {
+                const index = account.importedTokens.findIndex((token: TokenListForChain) => token.chainId === chain.chainId);
+                if (index === -1) {
+                    account.importedTokens.push({
+                        chainId: chain.chainId,
+                        tokenList: [{
+                            img: chain.img,
+                            address: '0x0000000000000000000000000000000000000000',
+                            tokenBalance: 0,
+                            tokenDecimal: 18,
+                            tokenSymbol: chain.currencySymbol
+                        }]
+                    })
+                }
+            })
+            return account;
+        })
+
+        return updatedAccounts;
+
+        // dispatch({
+        //     type: 'accounts',
+        //     payload: updatedAccounts
+        // })
+    }
+
+    return { loadAccounts, loadAccount, selectAccount, saveAccounts, clearAccounts, newAccountId, addDefaultToken, addInternalAccount, addAccountFromPrivateKey, removeAccount }
 }

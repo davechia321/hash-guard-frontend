@@ -8,7 +8,9 @@ import InfoIcon from '@mui/icons-material/Info';
 
 import { ActiveButton, OutlineButton } from "../../components/button/customButton";
 import { useGlobalContext } from "../../provider";
+import { UseAccount } from "../../state/account";
 import { getSeed } from "../../utils";
+import { useEffect, useState } from "react";
 
 interface IConfirm {
     receiveAddress: string
@@ -23,7 +25,15 @@ interface IConfirm {
 export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConfirm, setOpenMenu }: IConfirm) => {
     const navigate = useNavigate();
     const [state] = useGlobalContext();
+    const { selectedAccount, selectedChain, getChainBalance } = UseAccount();
+    const [balance, setBalance] = useState<number>(0);
     const handleOpen = () => setOpenMenu(true);
+
+    useEffect(() => {
+        const getBalance = getChainBalance();
+        setBalance(getBalance || 0);
+    }, [selectedAccount, selectedChain])
+
     return (
         <>
             <Stack direction='row' sx={{ cursor: 'pointer' }} onClick={() => setConfirm(false)} >
@@ -33,8 +43,8 @@ export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConf
             <Divider />
             <Stack sx={{ cursor: 'pointer', position: 'relative' }} direction='row' justifyContent='space-between' alignItems='center'>
                 <Stack padding='9px 0' direction='row' justifyContent='start' width='50%' alignItems='center' >
-                    <Jazzicon diameter={25} seed={getSeed(state.selectedAccount.publicKey)} />
-                    <Typography marginLeft='10px'>{state.selectedAccount.name}</Typography>
+                    <Jazzicon diameter={25} seed={getSeed(selectedAccount.publicKey)} />
+                    <Typography marginLeft='10px'>{selectedAccount.name}</Typography>
                 </Stack>
                 <ArrowIcon>
                     <ArrowForward />
@@ -65,7 +75,7 @@ export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConf
                     </Stack>
 
                     <Typography variant="h5" fontWeight={600}>
-                        {gasFee.toFixed(8)} {state.selectedChain.currencySymbol}
+                        {gasFee.toFixed(8)} {selectedChain.currencySymbol}
                     </Typography>
                 </Stack>
 
@@ -76,7 +86,7 @@ export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConf
 
                     <Typography variant="h5" component="span">
                         <Typography variant="h5" component="span" fontWeight={600}>Max fee:</Typography>
-                        <Typography variant="h5" component="span">{maxFee.toFixed(8)} {state.selectedChain.currencySymbol}</Typography>
+                        <Typography variant="h5" component="span">{maxFee.toFixed(8)} {selectedChain.currencySymbol}</Typography>
                     </Typography>
                 </Stack>
 
@@ -88,7 +98,7 @@ export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConf
                     </Typography>
 
                     <Typography variant="h5" fontWeight={600} textAlign="end" maxWidth={200}>
-                        {Number(value) ? value : '0'} {symbol} + {gasFee.toFixed(6)} {state.selectedChain.currencySymbol}
+                        {Number(value) ? value : '0'} {symbol} + {gasFee.toFixed(6)} {selectedChain.currencySymbol}
                     </Typography>
                 </Stack>
 
@@ -103,7 +113,7 @@ export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConf
                         </Typography>
 
                         <Typography variant="h5" component="span">
-                            {Number(value) ? value : '0'} {symbol} + {maxFee.toFixed(6)} {state.selectedChain.currencySymbol}
+                            {Number(value) ? value : '0'} {symbol} + {maxFee.toFixed(6)} {selectedChain.currencySymbol}
                         </Typography>
                     </Stack>
                 </Stack>
@@ -117,8 +127,8 @@ export const Confirm = ({ receiveAddress, symbol, value, gasFee, maxFee, setConf
                     <OutlineButton flex={1} onClick={() => navigate(-1)} >
                         <Typography variant="h5">Reject</Typography>
                     </OutlineButton>
-                    {state.selectedAccount.balance[state.selectedChain.networkName] < maxFee ?
-                        <ActiveButton flex={1} sx={{ backgroundColor: `${state.selectedAccount.balance[state.selectedChain.networkName] < maxFee && '#0376c980'}` }} >
+                    {balance < maxFee ?
+                        <ActiveButton flex={1} sx={{ backgroundColor: `${balance < maxFee && '#0376c980'}` }} >
                             <Typography variant="h5" >Confirm</Typography>
                         </ActiveButton> :
                         <ActiveButton flex={1} onClick={handleOpen}>

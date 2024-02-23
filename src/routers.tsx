@@ -37,7 +37,7 @@ export const Routers = () => {
         <Route path='/settings/addnetwork' element={<AddNetwork />} />
         <Route path='/settings/addnetwork/manually' element={<AddNetworkManually />} />
         <Route path='/asset/:id' element={<TokenAsset />} />
-        <Route path='/send' element={<Send />} />
+        <Route path='/send/:id' element={<Send />} />
       </Routes>
 
       <NotificationContainer />

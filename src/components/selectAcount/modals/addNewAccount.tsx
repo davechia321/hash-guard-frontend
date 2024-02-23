@@ -12,9 +12,10 @@ interface AddNewAccountProps {
 }
 
 export const AddNewAccount = ({ close, setModalType, setPrevModal }: AddNewAccountProps) => {
-    const [, { dispatch }] = useGlobalContext();
+    const [state, { dispatch }] = useGlobalContext();
     const { addInternalAccount, newAccountId } = UseAccounts();
     const [accountName, setAccountName] = useState<string>('');
+
 
     useEffect(() => {
         setPrevModal('addAccount');
@@ -33,6 +34,8 @@ export const AddNewAccount = ({ close, setModalType, setPrevModal }: AddNewAccou
         addInternalAccount(name);
         close();
     }
+    
+
 
     return (
         <NewAccountContainer>

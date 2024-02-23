@@ -1,5 +1,5 @@
 import { Stack, Typography, styled } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import { Layout } from "../../components/layout";
 import { GlobalSpacing } from "../../components/layout/common";
@@ -11,18 +11,31 @@ import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import CameraswitchIcon from '@mui/icons-material/Cameraswitch';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { UseAccount } from "../../state/account";
 
 export const TokenAsset = () => {
     const [state] = useGlobalContext();
+    const { id } = useParams();
+    const { selectedAccount, selectedChain, getTokenList } = UseAccount();
+    const [balance, setBalance] = useState(0);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        const tokenList = getTokenList();
+        // setImportedTokens(tokenList);
+        const value = tokenList.find((token: Token) => token.tokenSymbol === id);
+        if (value !== undefined && value !== null) {
+            setBalance(value.tokenBalance);
+        }
+    }, [selectedAccount, selectedChain])
 
     const onBackBtnClick = () => {
         navigate('/');
     }
 
     const onSendClick = () => {
-        navigate('/send');
+        navigate(`/send/${id}`);
     }
 
     // useEffect(() => {
@@ -32,12 +45,12 @@ export const TokenAsset = () => {
         <Layout>
             <CustomNav onClick={onBackBtnClick}>
                 <KeyboardArrowLeftIcon />
-                <Typography variant="body2">{state.selectedAccount.name} /&nbsp;</Typography>
-                <Typography variant="body2" fontWeight={600}>{state.selectedChain.currencySymbol}</Typography>
+                <Typography variant="body2">{selectedAccount?.name} /&nbsp;</Typography>
+                <Typography variant="body2" fontWeight={600}>{selectedChain?.currencySymbol}</Typography>
             </CustomNav>
             <DashboardWrpper>
                 <Typography variant="h1">
-                    {state.selectedAccount.balance[state.selectedChain.networkName]?.toFixed(6) || 0}&nbsp;{state.selectedChain.currencySymbol}
+                    {balance?.toFixed(6) || 0}&nbsp;{selectedChain?.currencySymbol}
                 </Typography>
                 <Stack gap={2} direction="row" alignItems="center">
                     <ActiveButtonContainer onClick={onSendClick}>

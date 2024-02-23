@@ -24,7 +24,7 @@ export const Item = ({ img, chainImg, networkName, balance, currencySymbol, addr
                         <img alt="" src={img} className="mm_avatar_token_img" />
                     </Stack> :
                     <Stack className="token_container" justifyContent='center' alignItems='center' >
-                        <Typography variant='h4' >{networkName.slice(0, 1)}</Typography>
+                        <Typography variant='h4' >{currencySymbol.slice(0, 1)}</Typography>
                     </Stack>
                 }
                 {img && img !== '' ?
@@ -37,10 +37,10 @@ export const Item = ({ img, chainImg, networkName, balance, currencySymbol, addr
 
             <Stack gap={0.5} direction="column">
                 <Typography variant="h5" component="h4">
-                    {networkName}
+                    {currencySymbol}
                 </Typography>
                 <Typography variant="h5">
-                    {balance} {currencySymbol}
+                    {balance?.toFixed(8)} {currencySymbol}
                 </Typography>
             </Stack>
         </TokenItem >

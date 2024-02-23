@@ -27,15 +27,17 @@ import { ImportTokenModal } from "./importToken";
 const Dashboard = () => {
 	const navigate = useNavigate();
 	const [state] = useGlobalContext();
-	const { selectedAccount, selectedChain, getTokenList, updateBalances } = UseAccount();
+	const { selectedAccount, selectedChain, getChainBalance, getTokenList, updateBalances } = UseAccount();
 	const { addInternalAccount } = UseAccounts();
 
 	const [tabValue, setTabValue] = React.useState(1);
 	const [tokenModal, setTokenModal] = useState<boolean>(false);
+	const [balance, setBalance] = useState<number>(0);
 
 	const [copied, setCopied] = useState(false);
+	const [timer, setTimer] = useState(0);
 	const [importedTokens, setImportedTokens] = useState<Token[]>([]);
-	const [balance, setBalance] = useState(0);
+	const [updateState, setUpdateState] = useState<boolean>(false);
 
 	useEffect(() => {
 		const accounts = localStorage.getItem('accounts');
@@ -46,21 +48,27 @@ const Dashboard = () => {
 
 	useEffect(() => {
 		const tokenList = getTokenList();
+		const getBalance = getChainBalance();
+		setBalance(getBalance || 0);
 		setImportedTokens(tokenList);
-		const value = tokenList.find((token: Token) => token.tokenSymbol === selectedChain.currencySymbol);
-		if (value !== undefined && value !== null) {
-			setBalance(value.tokenBalance);
-		} else {
-			setBalance(0);
-		}
-		if (selectedAccount && selectedChain) {
-			setInterval(() => {
-				console.log("Hello")
-				updateBalances();
-			}, 10000)
-			updateBalances();
+		if (selectedAccount && selectedChain && !updateState) {
+			setUpdateState(true);
+			intervalUpdates();
 		}
 	}, [selectedAccount, selectedChain]);
+
+	const intervalUpdates = () => {
+		setTimer(timer + 1);
+		setInterval(() => {
+			setTimer(timer + 1);
+		}, 20000)
+	}
+
+	useEffect(() => {
+		if (timer !== 0) {
+			updateBalances();
+		}
+	}, [timer])
 
 	const onChangeTab = (e: any, newValue: number) => {
 		setTabValue(newValue)
@@ -79,7 +87,7 @@ const Dashboard = () => {
 
 
 	const onSendClick = () => {
-		navigate('/send');
+		navigate(`/send/${selectedChain.currencySymbol}`);
 	}
 
 	return (
@@ -152,29 +160,16 @@ const Dashboard = () => {
 					<CustomTabPanel value={tabValue} index={1}>
 						<TabContainer>
 							<Stack gap={0.5} direction="column">
-								<Item
-									img={selectedChain?.img || ''}
-									chainImg={selectedChain?.img || ''}
-									networkName={selectedChain?.networkName || ''}
-									currencySymbol={selectedChain?.currencySymbol || ''}
-									balance={balance}
-								/>
-								{/* {Object.keys(importedTokens[selectedChain.networkName] || {}).map((network: string, key: number) => {
-									const token = importedTokens[selectedChain.networkName][network];
-									console.log(token, "token");
-									return (
-										< Item
-											img=""
-											chainImg={selectedChain.img || ''}
-											balance={token.tokenBalance}
-											currencySymbol={token.tokenSymbol}
-											networkName={token.tokenSymbol}
-											key={key}
-											address={token.address}
-										/>
-									)
-								}
-								)} */}
+								{importedTokens.map((token, key) => (
+									<Item
+										key={key}
+										img={token?.img || ''}
+										chainImg={selectedChain?.img || ''}
+										networkName={selectedChain.networkName || ''}
+										currencySymbol={token.tokenSymbol || ''}
+										balance={token.tokenBalance}
+									/>
+								))}
 							</Stack>
 
 							<ActiveItemContainer onClick={onImportTokenModalOpen}>
