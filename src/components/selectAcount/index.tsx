@@ -11,6 +11,7 @@ import { Accounts } from "./modals/accounts";
 import { AddAccount } from "./modals/addAccount";
 import { ImportAccount } from "./modals/importAccount";
 import { AddNewAccount } from "./modals/addNewAccount";
+import { AccountDetail } from "./modals/accountDetail";
 import { useGlobalContext } from "../../provider";
 import { UseAccounts } from "../../state/accounts";
 import { UseAccount } from "../../state/account";
@@ -34,10 +35,11 @@ export const SelectAccount = () => {
     const [activeAddr, setActiveAddr] = useState<string>('');
     const [modalType, setModalType] = useState<string>('moreDetails');
     const [prevModal, setPrevModal] = useState<string>('');
+    const [accountDetail, setAccountDetail] = useState<string>('');
 
     useEffect(() => {
-        const selectedAccount = localStorage.getItem('selectedAccount');
-        if (!selectedAccount) {
+        const selectedAddress = localStorage.getItem('selectedAddress');
+        if (!selectedAddress) {
             if (state.accounts.length > 0) {
                 selectAccount(state.accounts[0].publicKey);
             }
@@ -76,6 +78,7 @@ export const SelectAccount = () => {
                         setModalType={setModalType}
                         setPrevModal={setPrevModal}
                         close={handleClose}
+                        setAccountDetail={setAccountDetail}
                     /> : modalType === 'addAccount' ?
                         <AddAccount
                             setModalType={setModalType}
@@ -85,12 +88,13 @@ export const SelectAccount = () => {
                                 close={handleClose}
                                 setModalType={setModalType}
                                 setPrevModal={setPrevModal}
-                            /> :
-                            <ImportAccount
-                                setPrevModal={setPrevModal}
-                                setModalType={setModalType}
-                                close={handleClose}
-                            />
+                            /> : modalType === 'importAccount' ?
+                                <ImportAccount
+                                    setPrevModal={setPrevModal}
+                                    setModalType={setModalType}
+                                    close={handleClose}
+                                /> :
+                                <AccountDetail />
                 }
             </CustomModal>
         </SelectAccountWrapper>

@@ -32,7 +32,6 @@ const Dashboard = () => {
 
 	const [tabValue, setTabValue] = React.useState(1);
 	const [tokenModal, setTokenModal] = useState<boolean>(false);
-	const [balance, setBalance] = useState<number>(0);
 
 	const [copied, setCopied] = useState(false);
 	const [timer, setTimer] = useState(0);
@@ -48,8 +47,6 @@ const Dashboard = () => {
 
 	useEffect(() => {
 		const tokenList = getTokenList();
-		const getBalance = getChainBalance();
-		setBalance(getBalance || 0);
 		setImportedTokens(tokenList);
 		if (selectedAccount && selectedChain && !updateState) {
 			setUpdateState(true);
@@ -59,9 +56,10 @@ const Dashboard = () => {
 
 	const intervalUpdates = () => {
 		setTimer(timer + 1);
-		setInterval(() => {
-			setTimer(timer + 1);
-		}, 20000)
+		const interval = setInterval(() => {
+			setTimer(prevTimer => prevTimer + 1);
+		}, 20000);
+		return () => clearInterval(interval);
 	}
 
 	useEffect(() => {
@@ -104,7 +102,7 @@ const Dashboard = () => {
 				</AddressContainer>
 
 				<Typography variant="h1">
-					{balance.toFixed(4)} {selectedChain?.currencySymbol || ''}
+					{getChainBalance()?.toFixed(6) || 0} {selectedChain?.currencySymbol || ''}
 				</Typography>
 
 				<Stack gap={2} direction="row" alignItems="center">

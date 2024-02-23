@@ -40,7 +40,7 @@ export const Item = ({ img, chainImg, networkName, balance, currencySymbol, addr
                     {currencySymbol}
                 </Typography>
                 <Typography variant="h5">
-                    {balance?.toFixed(8)} {currencySymbol}
+                    {balance && balance > 0 ? balance.toFixed(8) : 0} {currencySymbol}
                 </Typography>
             </Stack>
         </TokenItem >

@@ -17,9 +17,10 @@ interface IAcocuntsProps {
     setModalType: any
     setPrevModal: any
     close: any
+    setAccountDetail: any
 }
 
-export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAcocuntsProps) => {
+export const Accounts = ({ activeAddr, setModalType, setPrevModal, close, setAccountDetail }: IAcocuntsProps) => {
     const [state] = useGlobalContext();
     const { selectedChain, getTokenList } = UseAccount();
     const [balances, setBalances] = useState<number[]>([]);
@@ -63,7 +64,9 @@ export const Accounts = ({ activeAddr, setModalType, setPrevModal, close }: IAco
                                 <Typography variant="h5">{balances[key]?.toFixed(8)} {selectedChain.currencySymbol}</Typography>
                             </Stack>
                         </Stack>
-                        <AccountMoreDetails />
+                        <Stack onClick={setAccountDetail(account.publicKey)}>
+                            <AccountMoreDetails />
+                        </Stack>
                     </AccountItem>
                 ))}
             </Stack>

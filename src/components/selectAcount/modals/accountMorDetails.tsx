@@ -47,7 +47,7 @@ export const AccountMoreDetails = () => {
 
                 <SettingMenuItem>
                     <RestoreFromTrashOutlinedIcon fontSize="small" />
-                    <Typography variant="h5">Remove account</Typography>
+                    <Typography variant="h5">Hide account</Typography>
                 </SettingMenuItem>
             </CustomMenu>
         </Stack>

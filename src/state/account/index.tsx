@@ -38,7 +38,7 @@ export const UseAccount = () => {
             if (!selectedChain) throw new Error("selectedChain is invalid!");
             return true;
         } catch (error) {
-            loadAccount();
+            // loadAccount();
             // todo
             // error modal
             return false
@@ -81,6 +81,7 @@ export const UseAccount = () => {
         const provider = new ethers.providers.JsonRpcProvider(selectedChain.rpcUrl);
         let tokenList = getTokenList();
 
+        // console.log(selectedAccount);
         const balancePromises = tokenList.map(async (token: Token) => {
             let balance;
             if (token.tokenSymbol === selectedChain.currencySymbol) balance = await getCoinBalance(selectedAccount.publicKey, provider);
