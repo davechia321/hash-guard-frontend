@@ -65,7 +65,7 @@ export const Accounts = ({ activeAddr, setModalType, setPrevModal, close, setAcc
                             </Stack>
                         </Stack>
                         <Stack onClick={setAccountDetail(account.publicKey)}>
-                            <AccountMoreDetails />
+                            <AccountMoreDetails address={account.publicKey} />
                         </Stack>
                     </AccountItem>
                 ))}

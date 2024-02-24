@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { styled } from "@mui/material/styles";
-import { Divider, Stack, Typography } from "@mui/material";
+import { Divider, Link, Stack, Typography } from "@mui/material";
 
 import LaunchIcon from '@mui/icons-material/Launch';
 import WidgetsIcon from '@mui/icons-material/Widgets';
@@ -8,9 +8,11 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import RestoreFromTrashOutlinedIcon from '@mui/icons-material/RestoreFromTrashOutlined';
 
 import { CustomMenu } from "../../menu/customMenu";
+import { UseAccount } from "../../../state/account";
 
-export const AccountMoreDetails = () => {
+export const AccountMoreDetails = ({ address }: { address: string }) => {
     const [menuEl, setMenuEl] = useState<null | HTMLElement>(null);
+    const { selectedChain } = UseAccount();
 
     const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
         setMenuEl(event.currentTarget);
@@ -37,10 +39,10 @@ export const AccountMoreDetails = () => {
                 <SettingMenuItem>
                     <LaunchIcon fontSize="small" />
 
-                    <Stack direction="column">
+                    <Link target="_blank" href={selectedChain?.explorerUrl + '/address/' + address} sx={{ textDecoration: 'none' }} >
                         <Typography variant="h5">View on explorer</Typography>
-                        <Typography variant="h6">polygonscan.com</Typography>
-                    </Stack>
+                        <Typography variant="h6">{selectedChain?.explorerUrl}</Typography>
+                    </Link>
                 </SettingMenuItem>
 
                 <Divider />
