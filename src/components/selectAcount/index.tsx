@@ -12,6 +12,7 @@ import { AddAccount } from "./modals/addAccount";
 import { ImportAccount } from "./modals/importAccount";
 import { AddNewAccount } from "./modals/addNewAccount";
 import { AccountDetail } from "./modals/accountDetail";
+import { ShowprivateKey } from "./modals/showPrivateKey";
 import { useGlobalContext } from "../../provider";
 import { UseAccounts } from "../../state/accounts";
 import { UseAccount } from "../../state/account";
@@ -24,7 +25,9 @@ const modalTitle: ModalTitle = {
     moreDetails: 'Select an account',
     addAccount: 'Add account',
     addNewAccount: 'Add account',
-    importAccount: 'Import account'
+    importAccount: 'Import account',
+    accountDetail: 'Account Detail',
+    showPrivateKey: 'Show private key'
 }
 
 export const SelectAccount = () => {
@@ -35,7 +38,11 @@ export const SelectAccount = () => {
     const [activeAddr, setActiveAddr] = useState<string>('');
     const [modalType, setModalType] = useState<string>('moreDetails');
     const [prevModal, setPrevModal] = useState<string>('');
-    const [accountDetail, setAccountDetail] = useState<string>('');
+    const [accountDetail, setAccountDetail] = useState({
+        address: '',
+        name: '',
+        encryptedPrivateKey: ''
+    });
 
     useEffect(() => {
         const selectedAddress = localStorage.getItem('selectedAddress');
@@ -93,8 +100,13 @@ export const SelectAccount = () => {
                                     setPrevModal={setPrevModal}
                                     setModalType={setModalType}
                                     close={handleClose}
-                                /> :
-                                <AccountDetail />
+                                /> : modalType === 'accountDetail' ?
+                                    <AccountDetail setPrevModal={setPrevModal} setModalType={setModalType} address={accountDetail.address} name={accountDetail.name} /> :
+                                    <ShowprivateKey
+                                        address={accountDetail.address}
+                                        name={accountDetail.name}
+                                        encryptedPrivateKey={accountDetail.encryptedPrivateKey}
+                                        close={handleClose} />
                 }
             </CustomModal>
         </SelectAccountWrapper>

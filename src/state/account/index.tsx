@@ -10,13 +10,11 @@ import { UseToken } from "../token";
 
 export const UseAccount = () => {
     const [state, { dispatch }] = useGlobalContext();
-    const { loadAccount, saveAccounts } = UseAccounts();
-    const [accounts, setAccounts] = useState(state.accounts)
+    const { saveAccounts } = UseAccounts();
     const { getCoinBalance, getTokenBalance, sendCoin, sendToken, getTokenMetadata } = UseToken();
 
     const selectedAccount: EncryptedAccount = useMemo(() => {
         const selectedAccount = state.accounts.find((account: EncryptedAccount) => account.publicKey === state.selectedAddress)
-        setAccounts(state.accounts)
         return selectedAccount;
     }, [state.accounts, state.selectedAddress]);
 
@@ -51,7 +49,7 @@ export const UseAccount = () => {
             if (tokenListForChain.chainId === selectedChain.chainId) return updatedTokenList
             else return tokenListForChain;
         });
-        let updatedAccounts = accounts;
+        let updatedAccounts = state.accounts;
         updatedAccounts.map((account: EncryptedAccount) => {
             if (account.publicKey === state.selectedAddress) return updatedAccount
             else return account;
@@ -91,6 +89,18 @@ export const UseAccount = () => {
         })
         const updatedTokenList: Token[] = await Promise.all(balancePromises);
         updateTokenListToAccounts(updatedTokenList);
+    }
+
+    const changeAccountName = (name: string, address: string) => {
+        let updatedAccount = state.accounts.find((account: EncryptedAccount) => account.publicKey === address)
+        updatedAccount.name = name;
+        console.log(updatedAccount);
+        const updatedAccounts = state.accounts;
+        updatedAccounts.map((account: EncryptedAccount) => {
+            if (account.publicKey === address) return updatedAccount
+            else return updatedAccount;
+        });
+        saveAccounts(updatedAccounts);
     }
 
     const addTokenToList = (newTokenData: Token) => {
@@ -145,5 +155,5 @@ export const UseAccount = () => {
 
     }
 
-    return { getTokenList, addTokenToList, removeTokenFromList, updateBalances, getGasFees, send, getTokenDatas, selectedChain, selectedAccount, getChainBalance }
+    return { getTokenList, addTokenToList, removeTokenFromList, updateBalances, changeAccountName, getGasFees, send, getTokenDatas, selectedChain, selectedAccount, getChainBalance }
 }

@@ -44,6 +44,13 @@ export const Accounts = ({ activeAddr, setModalType, setPrevModal, close, setAcc
     const onSelectAccount = (address: string) => {
         selectAccount(address);
     }
+
+    const onSelectAccountForDetail = (address: string, name: string, encryptedPrivateKey: string) => {
+        setAccountDetail({ address, name, encryptedPrivateKey });
+        setPrevModal('moreDetails');
+        setModalType('accountDetail');
+    }
+
     return (
         <AccountsContainer>
             <Stack gap={0.1} direction="column">
@@ -64,8 +71,12 @@ export const Accounts = ({ activeAddr, setModalType, setPrevModal, close, setAcc
                                 <Typography variant="h5">{balances[key]?.toFixed(8)} {selectedChain.currencySymbol}</Typography>
                             </Stack>
                         </Stack>
-                        <Stack onClick={setAccountDetail(account.publicKey)}>
-                            <AccountMoreDetails address={account.publicKey} />
+                        <Stack>
+                            <AccountMoreDetails
+                                address={account.publicKey}
+                                name={account.name}
+                                encryptedPrivateKey={account.encryptedPrivateKey}
+                                onSelectAccountForDetail={onSelectAccountForDetail} />
                         </Stack>
                     </AccountItem>
                 ))}

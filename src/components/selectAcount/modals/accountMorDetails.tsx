@@ -10,7 +10,14 @@ import RestoreFromTrashOutlinedIcon from '@mui/icons-material/RestoreFromTrashOu
 import { CustomMenu } from "../../menu/customMenu";
 import { UseAccount } from "../../../state/account";
 
-export const AccountMoreDetails = ({ address }: { address: string }) => {
+interface IAccountMoreDetails {
+    address: string
+    name: string
+    onSelectAccountForDetail: any
+    encryptedPrivateKey: string
+}
+
+export const AccountMoreDetails = ({ address, name, onSelectAccountForDetail, encryptedPrivateKey }: IAccountMoreDetails) => {
     const [menuEl, setMenuEl] = useState<null | HTMLElement>(null);
     const { selectedChain } = UseAccount();
 
@@ -31,7 +38,7 @@ export const AccountMoreDetails = ({ address }: { address: string }) => {
             <CustomMenu open={Boolean(menuEl)}
                 anchorEl={menuEl} onClose={handleClose}
             >
-                <SettingMenuItem>
+                <SettingMenuItem onClick={() => onSelectAccountForDetail(address, name, encryptedPrivateKey)}>
                     <WidgetsIcon fontSize="small" />
                     <Typography variant="h5">Account details</Typography>
                 </SettingMenuItem>
