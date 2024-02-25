@@ -15,7 +15,5 @@ interface GlobalContextData {
   selectedChainId: string,
   currentAccountAddress: string?,
   unlockPassword: string,
-  privatePassword: string,
-  gasFee: string,
-  maxFee: string,
+  privatePassword: string
 }
