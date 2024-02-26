@@ -9,7 +9,7 @@ interface GlobalContextData {
   walletData: WalletData?,
   accounts: EncryptedAccount[]
   chains: Chain[],
-  histories: Histories,
+  histories: TokenHistory[],
   currentChainId: number?,
   selectedAddress: string,
   selectedChainId: string,

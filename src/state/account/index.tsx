@@ -84,7 +84,7 @@ export const UseAccount = () => {
             let balance;
             if (token.tokenSymbol === selectedChain.currencySymbol) balance = await getCoinBalance(selectedAccount.publicKey, provider);
             else balance = await getTokenBalance(provider, token.address, selectedAccount.publicKey, token.tokenDecimal);
-            if (typeof balance === 'number') token.tokenBalance = balance;
+            token.tokenBalance = Number(balance);
             return token;
         })
         const updatedTokenList: Token[] = await Promise.all(balancePromises);

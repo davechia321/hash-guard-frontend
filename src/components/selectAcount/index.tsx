@@ -79,34 +79,40 @@ export const SelectAccount = () => {
                 prevModal={prevModal}
                 searchLabel="Search accounts"
             >
-                {modalType === 'moreDetails' ?
+                {modalType === 'moreDetails' &&
                     <Accounts
                         activeAddr={activeAddr}
                         setModalType={setModalType}
                         setPrevModal={setPrevModal}
                         close={handleClose}
                         setAccountDetail={setAccountDetail}
-                    /> : modalType === 'addAccount' ?
-                        <AddAccount
-                            setModalType={setModalType}
-                            setPrevModal={setPrevModal}
-                        /> : modalType === 'addNewAccount' ?
-                            <AddNewAccount
-                                close={handleClose}
-                                setModalType={setModalType}
-                                setPrevModal={setPrevModal}
-                            /> : modalType === 'importAccount' ?
-                                <ImportAccount
-                                    setPrevModal={setPrevModal}
-                                    setModalType={setModalType}
-                                    close={handleClose}
-                                /> : modalType === 'accountDetail' ?
-                                    <AccountDetail setPrevModal={setPrevModal} setModalType={setModalType} address={accountDetail.address} name={accountDetail.name} /> :
-                                    <ShowprivateKey
-                                        address={accountDetail.address}
-                                        name={accountDetail.name}
-                                        encryptedPrivateKey={accountDetail.encryptedPrivateKey}
-                                        close={handleClose} />
+                    />}
+                {modalType === 'addAccount' &&
+                    <AddAccount
+                        setModalType={setModalType}
+                        setPrevModal={setPrevModal}
+                    />
+                }
+                {modalType === 'addNewAccount' &&
+                    <AddNewAccount
+                        close={handleClose}
+                        setModalType={setModalType}
+                        setPrevModal={setPrevModal}
+                    />}
+                {modalType === 'importAccount' &&
+                    <ImportAccount
+                        setPrevModal={setPrevModal}
+                        setModalType={setModalType}
+                        close={handleClose}
+                    />}
+                {modalType === 'accountDetail' &&
+                    <AccountDetail setPrevModal={setPrevModal} setModalType={setModalType} address={accountDetail.address} name={accountDetail.name} />}
+                {modalType === 'showPrivateKey' &&
+                    <ShowprivateKey
+                        address={accountDetail.address}
+                        name={accountDetail.name}
+                        encryptedPrivateKey={accountDetail.encryptedPrivateKey}
+                        close={handleClose} />
                 }
             </CustomModal>
         </SelectAccountWrapper>

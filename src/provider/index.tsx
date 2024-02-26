@@ -14,7 +14,7 @@ const INIT_STATE: GlobalContextData = {
   privatePassword: "",
   selectedAddress: "",
   selectedChainId: "",
-  histories: {}
+  histories: []
 }
 
 // create context

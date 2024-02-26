@@ -1,23 +1,24 @@
-interface Histories {
-    [key: string]: ChainHistory
-}
-
 interface ChainHistory {
-    [key: string]: TokenHistory
+    chainId: number
+    tokenHistories: TokenHistory[]
 }
 
 interface TokenHistory {
-    [key: string]: {
-        type: string
-        from: string
-        to: string
-        amount: number
-        gasLimit: number
-        gasUsed: number
-        baseGas: number
-        priorityfee: number
-        totalGas: number
-        maxFeePerGas: number
-        total: number
-    }
+    address: string
+    type: string
+    from: string
+    to: string
+    amount: number
+    gasLimit: number
+    gasUsed: number
+    baseGas: number
+    priorityfee: number
+    totalGas: number
+    maxFeePerGas: number
+    total: number
+}
+
+interface AccountHistory {
+    address: string
+    history: ChainHistory[]
 }

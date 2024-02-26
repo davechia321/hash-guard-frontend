@@ -1,8 +1,10 @@
 import { ethers } from "ethers"
 
 import ERC20ABI from "../../blockchain/erc20abi.json";
+// import { UseHistories } from "../histories";
 
 export const UseToken = () => {
+    // const { saveHistories } = UseHistories();
     const getTokenMetadata = async (address: string, provider: ethers.providers.JsonRpcProvider) => {
         try {
             if (!/^(0x)?[0-9a-f]{40}$/i.test(address)) throw new Error("address is invalid!");
