@@ -5,9 +5,11 @@ interface ChainHistory {
 
 interface TokenHistory {
     address: string
+    txHash: string
     type: string
     from: string
     to: string
+    nonce: number
     amount: number
     gasLimit: number
     gasUsed: number

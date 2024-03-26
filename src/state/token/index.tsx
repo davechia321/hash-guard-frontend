@@ -1,10 +1,10 @@
 import { ethers } from "ethers"
 
 import ERC20ABI from "../../blockchain/erc20abi.json";
-// import { UseHistories } from "../histories";
+import { UseHistories } from "../histories";
 
 export const UseToken = () => {
-    // const { saveHistories } = UseHistories();
+    const { saveHistories } = UseHistories();
     const getTokenMetadata = async (address: string, provider: ethers.providers.JsonRpcProvider) => {
         try {
             if (!/^(0x)?[0-9a-f]{40}$/i.test(address)) throw new Error("address is invalid!");
@@ -47,13 +47,45 @@ export const UseToken = () => {
         console.log("send coin");
         const wallet = new ethers.Wallet(privateKey, provider);
         const amountToSend = ethers.utils.parseEther(Number(amount) ? amount : '0');
+        let history: TokenHistory = {
+            address: '0x0000000000000000000000000000000000000000',
+            type: '',
+            txHash: '',
+            from: wallet.address,
+            to: toAddress,
+            amount: Number(amount),
+            nonce: 0,
+            gasLimit: 0,
+            gasUsed: 0,
+            baseGas: 0,
+            priorityfee: 0,
+            totalGas: 0,
+            maxFeePerGas: 0,
+            total: 0,
+        }
         try {
-            const tx = await wallet.sendTransaction({
+            const gasEstimate = await wallet.estimateGas({
                 to: toAddress,
                 value: amountToSend
+            });
+            const gasEstimateNumber = gasEstimate.toNumber();
+            const gasLimit = Math.ceil(gasEstimateNumber * 3);
+            console.log(gasEstimateNumber, gasLimit);
+            const tx = await wallet.sendTransaction({
+                to: toAddress,
+                value: amountToSend,
+                gasLimit: gasLimit
             })
             console.log(tx);
-            await tx.wait();
+            const data = await tx.wait();
+            history = {
+                ...history,
+                nonce: tx.nonce,
+                txHash: data.transactionHash,
+                gasLimit: Number(ethers.utils.formatEther(tx.gasLimit)),
+                gasUsed: Number(ethers.utils.formatEther(data.gasUsed)),
+            }
+            return history;
         } catch (error) {
             console.log("send Coin Error:", error);
         }
