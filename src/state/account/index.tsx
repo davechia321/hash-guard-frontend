@@ -127,7 +127,7 @@ export const UseAccount = () => {
             try {
                 const signer = new ethers.VoidSigner(address, provider);
                 const gasLimit = await signer.estimateGas({ to, value });
-                const maxFee = gasLimit.mul(ethers.BigNumber.from('50'));
+                const maxFee = gasLimit.mul(ethers.BigNumber.from('2'));
                 console.log(ethers.utils.formatEther(gasLimit.mul(gasPrice)), ethers.utils.formatEther(maxFee.mul(gasPrice)), ethers.utils.formatEther(gasLimit), ethers.utils.formatEther(maxFee));
                 return {
                     gasFee: ethers.utils.formatEther(gasLimit.mul(gasPrice)),
@@ -141,7 +141,7 @@ export const UseAccount = () => {
             try {
                 const contract = new ethers.Contract(address, ERC20ABI, provider);
                 const gasLimit = await contract.estimateGas.transfer(to, value);
-                const maxFee = gasLimit.mul(ethers.BigNumber.from("50"));
+                const maxFee = gasLimit.mul(ethers.BigNumber.from("2"));
 
                 return {
                     gasFee: ethers.utils.formatUnits(gasLimit.mul(gasPrice), decimal),

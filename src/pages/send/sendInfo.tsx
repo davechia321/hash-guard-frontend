@@ -63,6 +63,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
 
     useEffect(() => {
         if (id === selectedChain.currencySymbol) {
+            console.log(chainBalance, tokenValue, gasFee, chainBalance - Number(tokenValue) - gasFee >= 0);
             setGasState(chainBalance - Number(tokenValue) - gasFee >= 0);
         } else {
             setGasState(chainBalance - gasFee >= 0);
@@ -100,7 +101,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
             <Stack direction='row' justifyContent='space-between' alignItems='center' marginTop='20px'>
                 <Stack alignItems='center'>
                     <Typography>Amount:</Typography>
-                    <MaxBtn state={currencyValue > maxFee} onClick={onMaxBtn} >
+                    <MaxBtn state={currencyValue > gasFee} onClick={onMaxBtn} >
                         <Typography color='#0376c9' variant="caption">Max</Typography>
                     </MaxBtn>
                 </Stack>

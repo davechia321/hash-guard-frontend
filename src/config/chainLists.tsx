@@ -94,7 +94,7 @@ export const ChainLists = {
 export const defaultTestChainLists = {
     goerli: {
         chainId: 5,
-        rpcUrl: 'https://rpc.ankr.com/eth_goerli',
+        rpcUrl: 'https://gateway.tenderly.co/public/goerli',
         currencySymbol: 'GoerliETH',
         networkName: 'Goerli',
         explorerUrl: 'https://goerli.etherscan.io',
