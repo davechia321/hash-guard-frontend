@@ -46,11 +46,11 @@ export const TokenAsset = () => {
             <CustomNav onClick={onBackBtnClick}>
                 <KeyboardArrowLeftIcon />
                 <Typography variant="body2">{selectedAccount?.name} /&nbsp;</Typography>
-                <Typography variant="body2" fontWeight={600}>{selectedChain?.currencySymbol}</Typography>
+                <Typography variant="body2" fontWeight={600}>{id}</Typography>
             </CustomNav>
             <DashboardWrpper>
                 <Typography variant="h1">
-                    {balance?.toFixed(6) || 0}&nbsp;{selectedChain?.currencySymbol}
+                    {balance?.toFixed(6) || 0}&nbsp;{id}
                 </Typography>
                 <Stack gap={2} direction="row" alignItems="center">
                     <ActiveButtonContainer onClick={onSendClick}>

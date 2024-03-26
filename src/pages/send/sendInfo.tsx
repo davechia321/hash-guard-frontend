@@ -139,7 +139,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
                     </Stack>
 
                     <Typography variant="h5" fontWeight={600}>
-                        {gasFee.toFixed(8)}&nbsp;{symbol}
+                        {gasFee.toFixed(8)}&nbsp;{selectedChain.currencySymbol}
                     </Typography>
                 </Stack>
 
@@ -150,7 +150,7 @@ export const SendInfo = ({ tokenValue, symbol, currencyValue, gasFee, maxFee, se
 
                     <Typography variant="h5" component="span">
                         <Typography variant="h5" component="span" fontWeight={600}>Max fee:</Typography>
-                        <Typography variant="h5" component="span">{maxFee.toFixed(8)}&nbsp;{symbol}</Typography>
+                        <Typography variant="h5" component="span">{maxFee.toFixed(8)}&nbsp;{selectedChain.currencySymbol}</Typography>
                     </Typography>
                 </Stack>
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { BigNumber } from "ethers";
 import { Stack, styled, TextField, Button } from "@mui/material";
 
@@ -11,10 +11,11 @@ import { Confirm } from "./confirm";
 
 export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiveAddress: string, confirm: boolean, setConfirm: any }) => {
   const [state, { dispatch }] = useGlobalContext();
+  const { id } = useParams();
   const { getGasFees, selectedAccount, selectedChain, send } = UseAccount();
   const navigate = useNavigate();
 
-  const [symbol, setSymbol] = useState<any>(selectedChain.currencySymbol);
+  const [symbol, setSymbol] = useState<any>(id);
   const [currencyValue, setCurrencyValue] = useState<any>(0);
   const [tokenValue, setTokenValue] = useState<string>('');
   const [address, setAddress] = useState<string>('');
