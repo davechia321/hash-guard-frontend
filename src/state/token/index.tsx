@@ -89,12 +89,12 @@ export const UseToken = () => {
         }
     }
 
-    const sendToken = async (tokenAddress: string, toAddress: string, amount: string, provider: ethers.providers.JsonRpcProvider, privateKey: string) => {
+    const sendToken = async (tokenAddress: string, toAddress: string, amount: string, provider: ethers.providers.JsonRpcProvider, privateKey: string, decimal: number = 18) => {
         console.log("send Token");
         try {
             const wallet = new ethers.Wallet(privateKey, provider);
             const contract = new ethers.Contract(tokenAddress, ERC20ABI, wallet);
-            const amountToSend = ethers.utils.parseEther(Number(amount) ? amount : '0');
+            const amountToSend = ethers.utils.parseUnits(Number(amount) ? amount : '0', decimal);
             const tx = await contract.transfer(toAddress, amountToSend);
             console.log(tx);
             await tx.wait();

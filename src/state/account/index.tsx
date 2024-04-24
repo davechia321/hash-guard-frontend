@@ -111,11 +111,11 @@ export const UseAccount = () => {
         updateTokenListToAccounts(tokenList);
     }
 
-    const send = (tokenAddress: string, amount: string, toAddress: string, tokenSymbol: string) => {
+    const send = (tokenAddress: string, amount: string, toAddress: string, tokenSymbol: string, decimal: number = 18) => {
         const provider = new ethers.providers.JsonRpcProvider(selectedChain.rpcUrl);
         const privateKey = KeyManager.decryptData(selectedAccount.encryptedPrivateKey, state.privatePassword);
         if (tokenSymbol === selectedChain.currencySymbol) sendCoin(toAddress, amount, provider, privateKey);
-        else sendToken(tokenAddress, toAddress, amount, provider, privateKey);
+        else sendToken(tokenAddress, toAddress, amount, provider, privateKey, decimal);
     }
 
     const getGasFees = async (address: string, symbol: string, to: string, amount: string, decimal: number) => {
@@ -139,6 +139,7 @@ export const UseAccount = () => {
             }
         } else {
             try {
+                console.log(address, to, value);
                 const contract = new ethers.Contract(address, ERC20ABI, provider);
                 const gasLimit = await contract.estimateGas.transfer(to, value);
                 const maxFee = gasLimit.mul(ethers.BigNumber.from("2"));

@@ -26,7 +26,7 @@ export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiv
 
   useEffect(() => {
     const updateGasFees = async () => {
-      const gasFees = await getGasFees(address, symbol, receiveAddress, Number(tokenValue) ? tokenValue : '0', decimal);
+      const gasFees = await getGasFees(address, symbol, receiveAddress, Number(tokenValue) ? String(tokenValue) : '0', decimal);
       if (gasFees) {
         setGasFee(Number(gasFees.gasFee));
         setMaxFee(Number(gasFees.maxFee));
@@ -41,7 +41,7 @@ export const ManageTransfer = ({ receiveAddress, confirm, setConfirm }: { receiv
   const handleClose = () => setOpenMenu(false);
 
   const tokenSend = async () => {
-    send(address, tokenValue, receiveAddress, symbol);
+    send(address, tokenValue, receiveAddress, symbol,decimal);
     navigate(-1);
   }
 
