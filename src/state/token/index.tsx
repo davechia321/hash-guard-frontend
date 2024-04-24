@@ -69,12 +69,10 @@ export const UseToken = () => {
                 value: amountToSend
             });
             const gasEstimateNumber = gasEstimate.toNumber();
-            const gasLimit = Math.ceil(gasEstimateNumber * 3);
-            console.log(gasEstimateNumber, gasLimit);
+            const gasLimit = Math.ceil(gasEstimateNumber);
             const tx = await wallet.sendTransaction({
                 to: toAddress,
-                value: amountToSend,
-                gasLimit: gasLimit
+                value: amountToSend
             })
             console.log(tx);
             const data = await tx.wait();
